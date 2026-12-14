@@ -8,8 +8,8 @@
     --ink: #101828;
     --ink-soft: #667085;
     --navy: #16233D;
-    --teal: #0F9E96;
-    --teal-soft: #E3F5F3;
+    --teal: #4263eb;
+    --teal-soft: #eef3ff;
     --amber: #B76E1D;
     --amber-soft: #FBEEDD;
     --rose: #B5433A;
@@ -375,7 +375,7 @@
 /* ── Salary block — add to dashboard.css (near your other .sky-dashboard rules) ── */
 
 .sky-salary-card {
-  border: 1px solid rgba(15, 158, 150, 0.25);
+  border: 1px solid rgba(66, 99, 235, 0.25);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -415,7 +415,7 @@
 }
 
 .sky-salary-stat--accent .sky-value {
-  color: var(--teal, #0F9E96);
+  color: var(--teal, #4263eb);
 }
 
 .mono {
@@ -423,8 +423,8 @@
 }
 
 .btn-teal {
-  background: var(--teal, #0F9E96);
-  border-color: var(--teal, #0F9E96);
+  background: var(--teal, #4263eb);
+  border-color: var(--teal, #4263eb);
   color: #fff;
 }
 
@@ -540,7 +540,7 @@
 }
 
 .attendance-today {
-    outline: 2px solid #0f9e96;
+    outline: 2px solid #4263eb;
     outline-offset: -2px;
 }
 

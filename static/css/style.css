@@ -1595,3 +1595,7 @@ a:hover {
 }
 @media (max-width:991.98px),(hover:none){.hr-pin-btn{display:none}}
 @media (prefers-reduced-motion:reduce){.hr-sidebar,.hr-main{transition:none}}
+
+/* NUMAHR LOGO */
+.hr-sidebar .hr-brand-mark{background:url("../img/numahr-mark.png") center/contain no-repeat !important;font-size:0 !important;box-shadow:none;border:0}
+.hr-sidebar .hr-brand-mark>*{display:none}

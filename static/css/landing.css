@@ -78,3 +78,6 @@ h1 span{background:linear-gradient(90deg,#4263eb,#16a394,#4263eb) 0 / 200% auto;
 .top-strip a{color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .top-strip a:hover{opacity:.85}
 @media (max-width:560px){.top-strip .ts-long{display:none}.top-strip{font-size:.78rem}}
+
+/* NUMAHR LOGO */
+.brand::before{content:"";display:inline-block;width:30px;height:30px;margin-right:8px;vertical-align:-6px;background:url("../img/numahr-mark.png") center/contain no-repeat}
