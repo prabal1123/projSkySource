@@ -1258,3 +1258,11 @@ a.hr-metric-card:hover {
   .hr-metric-card:nth-child(5){animation-delay:.32s}
   .hr-card{animation-delay:.36s}
 }
+
+/* HR CHART ROW */
+.hr-chart-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; margin-bottom: 20px; }
+.hr-chart-box { position: relative; height: 240px; margin-top: 8px; }
+@media (max-width: 900px) { .hr-chart-row { grid-template-columns: 1fr; } }
+
+/* HR CHART ROW FIX */
+.hr-chart-row > .hr-card { grid-column: auto; grid-row: auto; width: auto; min-width: 0; margin: 0; }

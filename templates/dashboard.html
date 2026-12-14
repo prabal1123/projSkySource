@@ -132,6 +132,34 @@
 
     <!-- MAIN DASHBOARD -->
 
+    {# ANALYTICS ROW #}
+    {% if 'attendance' in org_modules %}
+    <section class="hr-chart-row">
+        <article class="hr-card">
+            <div class="hr-card-header">
+                <div>
+                    <span class="hr-section-label">LAST 7 DAYS</span>
+                    <h2>Attendance trend</h2>
+                </div>
+            </div>
+            <div class="hr-chart-box"><canvas id="chartTrend"></canvas></div>
+        </article>
+        <article class="hr-card">
+            <div class="hr-card-header">
+                <div>
+                    <span class="hr-section-label">TODAY</span>
+                    <h2>Attendance today</h2>
+                </div>
+            </div>
+            <div class="hr-chart-box"><canvas id="chartToday"></canvas></div>
+        </article>
+    </section>
+    {{ attendance_trend|json_script:"hr-trend-data" }}
+    {{ attendance_summary|json_script:"hr-today-data" }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="{% static 'js/dashboard_charts.js' %}"></script>
+    {% endif %}
+
     <section class="hr-main-grid">
 
         <!-- ROW 1: PROJECTS + HOLIDAYS (left)  |  PENDING HR WORK (right) -->
