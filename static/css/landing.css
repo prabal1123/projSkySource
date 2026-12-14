@@ -19,7 +19,7 @@ h1 span{color:#4263eb}
 h2{font-size:clamp(1.8rem,4vw,2.4rem);line-height:1.2;letter-spacing:-.035em;margin:.6rem 0}
 .lead,.head>p:not(.eyebrow),.card p,small{color:#718096}
 .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
-.preview{background:#fff;border:1px solid #e8edf3;border-radius:20px;padding:1.25rem;box-shadow:0 25px 70px #263c681c}
+.preview{will-change:transform;background:#fff;border:1px solid #e8edf3;border-radius:20px;padding:1.25rem;box-shadow:0 25px 70px #263c681c}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1rem 0 .75rem}
 .stats div{background:#f6f8fb;border-radius:12px;padding:.8rem}
 .stats b{display:block;font-size:1.4rem}
@@ -65,7 +65,7 @@ form button{justify-self:start}
 .bars i:nth-child(4){animation-delay:.8s}
 .bars i:nth-child(5){animation-delay:.9s}
 .bars i:nth-child(6){animation-delay:1s}
-h1 span{background:linear-gradient(90deg,#4263eb,#16a394,#4263eb) 0 / 200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+h1 span{background:linear-gradient(90deg,#4263eb,#16a394,#4263eb) 0 / 200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s ease-in-out 1s 1}
 .reveal{opacity:0}
 .reveal.in{opacity:1;animation:rise .7s var(--d) ease backwards}
 .card,.btn{transition:transform .25s,box-shadow .25s,border-color .25s}
