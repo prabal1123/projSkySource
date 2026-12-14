@@ -54,10 +54,7 @@ def get_client_ip(request):
 def home_view(request):
     if request.user.is_authenticated:
         return redirect('dashboard')
-    return render(request, "home.html", {
-        "lite_signup_url": getattr(settings, "LITE_SIGNUP_URL", "#book-demo"),
-        "lite_login_url": getattr(settings, "LITE_LOGIN_URL", "#"),
-    })
+    return render(request, "home.html")
 
 
 def demo_request(request):
@@ -76,10 +73,10 @@ def demo_request(request):
         if all(d[k] for k in required) and email_ok and 10 <= len(digits) <= 13 and len(d["message"]) <= 500:
             obj = DemoRequest.objects.create(**d)
             send_demo_notification(obj)
-            messages.success(request, "Thanks! We'll call you to schedule your demo.")
+            messages.success(request, "Thanks! We'll get back to you shortly.")
         else:
             messages.error(request, "Please fill every field with a valid phone number and email.")
-    return redirect("/app/#book-demo")
+    return redirect("/app/#contact")
 
 def contact_us(request):
     from .models import ContactQuery
