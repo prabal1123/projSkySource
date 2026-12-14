@@ -414,3 +414,7 @@ def logout_view(request):
 #         return redirect("dashboard")
 
 #     return render(request, "appAuth/verify_otp.html", {"form": form, "phone_number": phone_number})
+
+
+def demo_view(request):
+    return render(request, "demo.html")
