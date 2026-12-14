@@ -981,7 +981,7 @@ a.hr-metric-card:hover {
 
 .attendance-period-select:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(49, 91, 234, 0.14);
+    box-shadow: 0 0 0 3px rgba(66, 99, 235, 0.14);
 }
 
 
