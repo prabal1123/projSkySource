@@ -16,8 +16,8 @@
     --muted: #6b7280;
     --border: #e6eaf0;
     --border-strong: #d0d5dd;
-    --primary: #315bea;
-    --primary-dark: #2448c9;
+    --primary: #4263eb;
+    --primary-dark: #3451d1;
     --primary-soft: #eff6ff;
     --primary-line: #bfdbfe;
     --success: #067647;
@@ -30,7 +30,7 @@
     --sidebar-panel: #182230;
     --sidebar-line: #243044;
 
-    --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-body: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
     --sidebar-width: 255px;
 }
@@ -83,11 +83,11 @@
    ========================================================== */
 
 :root {
-    --bs-primary: #315bea;
+    --bs-primary: #4263eb;
     --bs-primary-rgb: 49, 91, 234;
-    --bs-link-color: #315bea;
+    --bs-link-color: #4263eb;
     --bs-link-color-rgb: 49, 91, 234;
-    --bs-link-hover-color: #2448c9;
+    --bs-link-hover-color: #3451d1;
     --bs-link-hover-color-rgb: 36, 72, 201;
 
     --bs-body-bg: #f5f7fb;
@@ -95,7 +95,7 @@
     --bs-body-color-rgb: 23, 32, 51;
     --bs-secondary-color: #6b7280;
     --bs-border-color: #e6eaf0;
-    --bs-body-font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --bs-body-font-family: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
     --bs-border-radius: 0.5rem;
     --bs-border-radius-sm: 0.375rem;
@@ -723,30 +723,30 @@ a:hover {
 
 .btn-primary {
     --bs-btn-color: #ffffff;
-    --bs-btn-bg: #315bea;
-    --bs-btn-border-color: #315bea;
+    --bs-btn-bg: #4263eb;
+    --bs-btn-border-color: #4263eb;
     --bs-btn-hover-color: #ffffff;
-    --bs-btn-hover-bg: #2448c9;
-    --bs-btn-hover-border-color: #2448c9;
+    --bs-btn-hover-bg: #3451d1;
+    --bs-btn-hover-border-color: #3451d1;
     --bs-btn-active-color: #ffffff;
-    --bs-btn-active-bg: #2448c9;
-    --bs-btn-active-border-color: #2448c9;
+    --bs-btn-active-bg: #3451d1;
+    --bs-btn-active-border-color: #3451d1;
     --bs-btn-disabled-color: #ffffff;
-    --bs-btn-disabled-bg: #315bea;
-    --bs-btn-disabled-border-color: #315bea;
+    --bs-btn-disabled-bg: #4263eb;
+    --bs-btn-disabled-border-color: #4263eb;
     --bs-btn-focus-shadow-rgb: 49, 91, 234;
 }
 
 .btn-outline-primary {
-    --bs-btn-color: #315bea;
+    --bs-btn-color: #4263eb;
     --bs-btn-border-color: #bfcdf8;
-    --bs-btn-hover-color: #2448c9;
+    --bs-btn-hover-color: #3451d1;
     --bs-btn-hover-bg: #eff6ff;
-    --bs-btn-hover-border-color: #315bea;
-    --bs-btn-active-color: #2448c9;
+    --bs-btn-hover-border-color: #4263eb;
+    --bs-btn-active-color: #3451d1;
     --bs-btn-active-bg: #eff6ff;
-    --bs-btn-active-border-color: #315bea;
-    --bs-btn-disabled-color: #315bea;
+    --bs-btn-active-border-color: #4263eb;
+    --bs-btn-disabled-color: #4263eb;
     --bs-btn-disabled-border-color: #bfcdf8;
     --bs-btn-focus-shadow-rgb: 49, 91, 234;
 }
