@@ -1576,3 +1576,22 @@ a:hover {
 .hr-sidebar .hr-logout-btn:hover{color:#4263eb}
 
 .hr-sidebar .hr-brand-text strong span{display:inline;font:inherit;text-transform:none;letter-spacing:inherit;color:#4263eb}
+
+/* =========================================================
+   COLLAPSIBLE SIDEBAR
+========================================================= */
+.hr-pin-btn{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:7px 10px;border:1px solid #e8edf3;border-radius:8px;background:#fff;color:#4263eb;font-size:12px;font-weight:600;cursor:pointer}
+.hr-pin-btn:hover{background:#eef3ff}
+@media (min-width:992px) and (hover:hover){
+  body{--sidebar-width:255px}
+  body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)){--sidebar-width:72px}
+  .hr-sidebar{overflow-x:hidden;white-space:nowrap;transition:width .25s ease}
+  .hr-main{transition:margin-left .25s ease,width .25s ease}
+  body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-brand-text,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-org-switcher-wrap,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-org-pill,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-pin-btn,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-section-title,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-nav-group-body,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-nav-chevron,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-chevron,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-submenu,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-pill-badge,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-user-info,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-footer form{display:none !important}
+  body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-link,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-nav-group>summary,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-link-main{font-size:0 !important;justify-content:center;gap:0}
+  body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-link-main>:not(i),body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-link>span:not(.hr-sidebar-link-main){display:none}
+  body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-link i,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-nav-group>summary>i:first-child{font-size:17px !important;margin:0}
+  body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-brand-row,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-user{justify-content:center}
+}
+@media (max-width:991.98px),(hover:none){.hr-pin-btn{display:none}}
+@media (prefers-reduced-motion:reduce){.hr-sidebar,.hr-main{transition:none}}
