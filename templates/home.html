@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="{% static 'css/landing.css' %}">
 </head>
 <body>
+<div class="top-strip"><span>See NumaHr in action<span class="ts-long">, no sign-up needed</span></span><a href="{% url 'product_demo' %}">Explore the dashboard &rarr;</a></div>
 <header class="wrap nav"><a href="/app/" class="brand">Numa<span>Hr</span></a><nav><a class="hide" href="#features">Features</a><a class="hide" href="#how">How it works</a><a class="hide" href="#pricing">Pricing</a><a href="{% url 'login' %}">Log in</a><a class="btn primary" href="#contact">Contact us</a></nav></header>
 <main>
 <section class="wrap hero">
@@ -17,7 +18,7 @@
     <p class="eyebrow">HR software for Indian teams</p>
     <h1>Attendance, leave and payroll, <span>settled.</span></h1>
     <p class="lead">Choose the features your team needs, and pay for those.</p>
-    <div class="actions"><a class="btn primary" href="#contact">Contact us</a><a class="btn light" href="#features">See features</a></div>
+    <div class="actions"><a class="btn primary" href="#contact">Contact us</a><a class="btn light" href="{% url 'product_demo' %}">Explore dashboard</a></div>
   </div>
   <div class="preview" aria-label="Dashboard preview with sample data">
     <div class="row"><strong>Today at a glance</strong><small>Sample data</small></div>
