@@ -1520,7 +1520,8 @@ def dashboard_view(request):
         pending_document_reviews_count = (
             empDocument.objects.filter(
                 employee__organization=request.current_org,
-                is_verified=False
+                is_verified=False,
+                is_rejected=False
             ).count()
         )
 
