@@ -1574,3 +1574,78 @@ a:hover {
 .hr-sidebar .hr-sidebar-user-info span{color:#64748b}
 .hr-sidebar .hr-logout-btn{color:#64748b}
 .hr-sidebar .hr-logout-btn:hover{color:#4263eb}
+
+/* =========================================================
+   SIDEBAR HOVER FIX (keep text readable on hover/focus/open)
+========================================================= */
+.hr-sidebar .hr-sidebar-link:not(.active):hover,
+.hr-sidebar .hr-sidebar-link:not(.active):focus,
+.hr-sidebar .hr-sidebar-link:not(.active):focus-visible,
+.hr-sidebar .hr-sidebar-link:not(.active):active,
+.hr-sidebar .hr-sidebar-toggle:not(.active):hover,
+.hr-sidebar .hr-sidebar-toggle:not(.active):focus,
+.hr-sidebar .hr-sidebar-toggle:not(.active):active{
+    background:#eef3ff !important;
+    color:#17233b !important;
+}
+.hr-sidebar .hr-sidebar-link:not(.active):hover *,
+.hr-sidebar .hr-sidebar-link:not(.active):focus *,
+.hr-sidebar .hr-sidebar-toggle:not(.active):hover *,
+.hr-sidebar .hr-sidebar-toggle:not(.active):focus *{
+    color:#4263eb !important;
+}
+.hr-sidebar .hr-sidebar-toggle:not(.active)[aria-expanded="true"]{
+    background:#eef3ff !important;
+    color:#4263eb !important;
+}
+.hr-sidebar .hr-sidebar-link.active,
+.hr-sidebar .hr-sidebar-link.active:hover,
+.hr-sidebar .hr-sidebar-link.active:focus{
+    background:#4263eb !important;
+    color:#fff !important;
+}
+.hr-sidebar .hr-sidebar-link.active *{color:#fff !important}
+
+/* =========================================================
+   SIDEBAR GROUP FIX (collapsible group rows + logo "Hr")
+========================================================= */
+.hr-sidebar .hr-nav-group > summary,
+.hr-sidebar summary,
+.hr-sidebar [data-bs-toggle="collapse"]:not(.active){
+    color:#344054 !important;
+    opacity:1 !important;
+    font-weight:500;
+}
+.hr-sidebar .hr-nav-group > summary i,
+.hr-sidebar summary i,
+.hr-sidebar [data-bs-toggle="collapse"]:not(.active) i{color:#64748b !important}
+.hr-sidebar .hr-nav-group > summary:hover,
+.hr-sidebar summary:hover,
+.hr-sidebar .hr-nav-group[open] > summary,
+.hr-sidebar [data-bs-toggle="collapse"]:not(.active):hover,
+.hr-sidebar [data-bs-toggle="collapse"][aria-expanded="true"]:not(.active){
+    background:#eef3ff !important;
+    color:#4263eb !important;
+}
+.hr-sidebar .hr-nav-group > summary:hover i,
+.hr-sidebar .hr-nav-group[open] > summary i,
+.hr-sidebar [data-bs-toggle="collapse"]:not(.active):hover i,
+.hr-sidebar [data-bs-toggle="collapse"][aria-expanded="true"]:not(.active) i{color:#4263eb !important}
+.hr-sidebar .hr-brand-text strong span{
+    font-size:inherit !important;
+    font-weight:inherit !important;
+    text-transform:none !important;
+    letter-spacing:inherit !important;
+    color:#4263eb !important;
+    display:inline !important;
+}
+
+/* =========================================================
+   SIDEBAR ORG FIX (company name readable on light sidebar)
+========================================================= */
+.hr-sidebar .hr-org-pill,
+.hr-sidebar .hr-org-pill *{color:#17233b !important}
+.hr-sidebar .hr-org-pill i,
+.hr-sidebar .hr-org-pill .hr-org-icon,
+.hr-sidebar .hr-org-pill .hr-select-chevron{color:#64748b !important}
+.hr-sidebar .hr-org-pill{font-weight:600}
