@@ -24,11 +24,12 @@
     --danger: #ef4444;
     --warning: #b54708;
 
-    --sidebar: #101828;
-    --sidebar-muted: #98a2b3;
-    --sidebar-hover: #1d2939;
-    --sidebar-panel: #182230;
-    --sidebar-line: #243044;
+    --sidebar: #ffffff;
+    --sidebar-text: #17233b;
+    --sidebar-muted: #64748b;
+    --sidebar-hover: #eef3ff;
+    --sidebar-panel: #f8fafc;
+    --sidebar-line: #e8edf3;
 
     --font-body: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
@@ -232,7 +233,8 @@ a:hover {
     flex-direction: column;
     overflow: hidden;
     background: var(--sidebar);
-    color: #ffffff;
+    border-right: 1px solid var(--sidebar-line);
+    color: var(--sidebar-text);
     z-index: 1040;
     transition: transform 0.25s ease;
 }
@@ -254,12 +256,12 @@ a:hover {
     align-items: center;
     gap: 10px;
     padding: 4px 10px 0;
-    color: #ffffff;
+    color: var(--sidebar-text);
     text-decoration: none;
 }
 
 .hr-brand-row:hover {
-    color: #ffffff;
+    color: var(--sidebar-text);
 }
 
 .hr-brand-mark {
@@ -282,7 +284,7 @@ a:hover {
 }
 
 .hr-brand-text strong {
-    color: #ffffff;
+    color: var(--sidebar-text);
     font-size: 18px;
     font-weight: 800;
     line-height: 1.15;
@@ -324,7 +326,7 @@ a:hover {
     border-radius: 0;
     box-shadow: none;
     outline: none;
-    color: #ffffff;
+    color: var(--sidebar-text);
     font: inherit;
     font-size: 13px;
     font-weight: 500;
@@ -335,7 +337,7 @@ a:hover {
 
 .hr-org-select option {
     background: var(--sidebar-panel);
-    color: #ffffff;
+    color: var(--sidebar-text);
 }
 
 .hr-select-chevron {
@@ -355,7 +357,7 @@ a:hover {
     overflow-y: auto;
     padding: 4px 14px 12px;
     scrollbar-width: thin;
-    scrollbar-color: #344054 transparent;
+    scrollbar-color: #cbd5e1 transparent;
 }
 
 .hr-sidebar-nav::-webkit-scrollbar {
@@ -367,7 +369,7 @@ a:hover {
 }
 
 .hr-sidebar-nav::-webkit-scrollbar-thumb {
-    background: #344054;
+    background: #cbd5e1;
     border-radius: 4px;
 }
 
@@ -397,7 +399,7 @@ a:hover {
     background: transparent;
     border: 0;
     border-radius: 8px;
-    color: #cbd5e1;
+    color: #344054;
     font-family: inherit;
     font-size: 14px;
     font-weight: 600;
@@ -424,13 +426,13 @@ a:hover {
 .hr-sidebar-link:hover,
 .hr-sidebar-link:focus {
     background: var(--sidebar-hover);
-    color: #ffffff;
+    color: var(--sidebar-text);
 }
 
 .hr-sidebar-link:hover > i,
 .hr-sidebar-link:hover .hr-sidebar-link-main > i,
 .hr-sidebar-link:focus > i {
-    color: #ffffff;
+    color: var(--primary);
 }
 
 .hr-sidebar-link:focus-visible,
@@ -440,21 +442,21 @@ a:hover {
 }
 
 .hr-sidebar-link.active {
-    background: var(--sidebar-hover);
-    color: #ffffff;
+    background: #eef3ff;
+    color: var(--primary);
     box-shadow: inset 3px 0 0 var(--primary);
 }
 
 .hr-sidebar-link.active > i {
-    color: #ffffff;
+    color: var(--primary);
 }
 
 .hr-sidebar-link.active-parent {
-    color: #ffffff;
+    color: var(--sidebar-text);
 }
 
 .hr-sidebar-link.active-parent .hr-sidebar-link-main > i {
-    color: #ffffff;
+    color: var(--primary);
 }
 
 
@@ -474,15 +476,15 @@ a:hover {
 
 .hr-sidebar-toggle[aria-expanded="true"] .hr-sidebar-chevron {
     transform: rotate(180deg);
-    color: #ffffff !important;
+    color: var(--sidebar-text) !important;
 }
 
 .hr-pill-badge {
     margin-left: auto;
     padding: 2px 8px;
-    background: rgba(66, 99, 235, 0.25);
+    background: rgba(66, 99, 235, 0.12);
     border-radius: 999px;
-    color: #b6c4ff;
+    color: var(--primary);
     font-size: 10px;
     font-weight: 700;
 }
@@ -518,19 +520,19 @@ a:hover {
     display: block;
     padding: 6px 8px;
     border-radius: 6px;
-    color: #aab7ca;
+    color: #475467;
     font-size: 13px;
     text-decoration: none;
 }
 
 .hr-sidebar-sub-link:hover {
     background: var(--sidebar-hover);
-    color: #ffffff;
+    color: var(--primary);
 }
 
 .hr-sidebar-sub-link.active {
     background: var(--sidebar-hover);
-    color: #ffffff;
+    color: var(--primary);
     font-weight: 700;
     box-shadow: inset 2px 0 0 var(--primary);
 }
@@ -576,7 +578,7 @@ a:hover {
 
 .hr-sidebar-user-info strong {
     overflow: hidden;
-    color: #ffffff;
+    color: var(--sidebar-text);
     font-size: 12px;
     font-weight: 700;
     text-overflow: ellipsis;
@@ -601,14 +603,14 @@ a:hover {
     background: transparent;
     border: 0;
     border-radius: 7px;
-    color: #aab7ca;
+    color: #64748b;
     font-size: 16px;
     cursor: pointer;
 }
 
 .hr-logout-btn:hover {
     background: var(--sidebar-hover);
-    color: #ffffff;
+    color: var(--primary);
 }
 
 
@@ -1536,3 +1538,43 @@ a:hover {
     .people-grid { grid-template-columns: 1fr; }
     .card { padding: 17px; }
 }
+/* Blue 'Hr' in the logo, like the landing page */
+.hr-brand-text strong span{color:var(--primary)}
+
+/* =========================================================
+   BLUE SIDEBAR (matches the landing page blue)
+========================================================= */
+:root{
+    --sidebar:#4263eb; --sidebar-text:#ffffff;
+    --sidebar-muted:rgba(255,255,255,.72);
+    --sidebar-hover:rgba(255,255,255,.12);
+    --sidebar-panel:rgba(255,255,255,.10);
+    --sidebar-line:rgba(255,255,255,.18);
+}
+.hr-sidebar{background:var(--sidebar);color:#fff;border-right:0}
+.hr-sidebar{scrollbar-color:rgba(255,255,255,.35) transparent}
+.hr-sidebar-nav{scrollbar-color:rgba(255,255,255,.35) transparent}
+.hr-sidebar-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.35)}
+.hr-sidebar .hr-brand-row,.hr-sidebar .hr-brand-row:hover,.hr-sidebar .hr-brand-text strong{color:#fff}
+.hr-sidebar .hr-brand-text strong span{color:#dbe4ff}
+.hr-sidebar .hr-brand-text>span{color:rgba(255,255,255,.72)}
+.hr-sidebar .hr-brand-mark{background:#fff;color:#4263eb}
+.hr-sidebar .hr-org-pill{border-color:rgba(255,255,255,.28)}
+.hr-sidebar .hr-org-select,.hr-sidebar .hr-org-select option{color:#fff}
+.hr-sidebar .hr-org-select option{background:#3451d1}
+.hr-sidebar .hr-sidebar-section-title,.hr-sidebar .hr-sidebar-subheading{color:rgba(255,255,255,.65)}
+.hr-sidebar .hr-sidebar-link,.hr-sidebar .hr-sidebar-toggle{color:#fff;opacity:1}
+.hr-sidebar .hr-sidebar-link>i,.hr-sidebar .hr-sidebar-link-main>i{color:rgba(255,255,255,.85)}
+.hr-sidebar .hr-sidebar-link:hover,.hr-sidebar .hr-sidebar-link:focus{background:var(--sidebar-hover);color:#fff}
+.hr-sidebar .hr-sidebar-link:hover>i,.hr-sidebar .hr-sidebar-link:hover .hr-sidebar-link-main>i{color:#fff}
+.hr-sidebar .hr-sidebar-link.active,.hr-sidebar .hr-sidebar-link.active-parent{background:rgba(255,255,255,.2);color:#fff;box-shadow:inset 3px 0 0 #fff}
+.hr-sidebar .hr-sidebar-link.active>i,.hr-sidebar .hr-sidebar-link.active-parent .hr-sidebar-link-main>i{color:#fff}
+.hr-sidebar .hr-sidebar-chevron,.hr-sidebar .hr-sidebar-toggle[aria-expanded="true"] .hr-sidebar-chevron{color:rgba(255,255,255,.85) !important}
+.hr-sidebar .hr-sidebar-sub-link{color:rgba(255,255,255,.85)}
+.hr-sidebar .hr-sidebar-sub-link:hover,.hr-sidebar .hr-sidebar-sub-link.active{color:#fff}
+.hr-sidebar .hr-pill-badge{background:rgba(255,255,255,.22);color:#fff}
+.hr-sidebar .hr-sidebar-avatar{background:rgba(255,255,255,.22);color:#fff}
+.hr-sidebar .hr-sidebar-user-info strong{color:#fff}
+.hr-sidebar .hr-sidebar-user-info span{color:rgba(255,255,255,.72)}
+.hr-sidebar .hr-logout-btn{color:rgba(255,255,255,.85)}
+.hr-sidebar .hr-logout-btn:hover{color:#fff}
