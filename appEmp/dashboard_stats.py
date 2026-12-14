@@ -24,6 +24,15 @@ def project_overview(org, today):
             overdue=Count("id", filter=Q(due_date__lt=today)),
         )
     }
+    done = {
+        r["project"]: r["n"]
+        for r in Action.objects.filter(
+            organization=org, status=Action.STATUS_DONE
+        )
+        .values("project")
+        .order_by()
+        .annotate(n=Count("id"))
+    }
     rows = []
     for p in (
         Project.objects.filter(organization=org)
@@ -36,5 +45,6 @@ def project_overview(org, today):
             "people": people.get(p.pk, 0),
             "open": work.get(p.pk, {}).get("open", 0),
             "overdue": work.get(p.pk, {}).get("overdue", 0),
+            "done": done.get(p.pk, 0),
         })
     return {"rows": rows, "unassigned": people.get(None, 0)}

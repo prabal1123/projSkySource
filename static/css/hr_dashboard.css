@@ -1266,3 +1266,25 @@ a.hr-metric-card:hover {
 
 /* HR CHART ROW FIX */
 .hr-chart-row > .hr-card { grid-column: auto; grid-row: auto; width: auto; min-width: 0; margin: 0; }
+
+/* HR PROJECTS CHART */
+.hr-projects-chart-box { position: relative; margin: 4px 0 18px; }
+
+/* HR METRIC POLISH */
+.hr-welcome { position: relative; overflow: hidden; background: linear-gradient(120deg, #ffffff 0%, #eef3ff 50%, #dbe4ff 100%); border: 1px solid #dbe4ff; }
+.hr-welcome::after { content: ""; position: absolute; right: -70px; top: -90px; width: 280px; height: 280px; border-radius: 50%; background: radial-gradient(circle, rgba(66, 99, 235, 0.2), rgba(66, 99, 235, 0) 70%); pointer-events: none; }
+.hr-welcome > * { position: relative; z-index: 1; }
+.hr-kicker { color: #4263eb; font-weight: 700; letter-spacing: 0.12em; }
+.hr-date { background: #ffffff; border: 1px solid #dbe4ff; border-radius: 999px; padding: 6px 14px; font-weight: 600; }
+
+.hr-metric-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hr-metric-label { font-size: 0.82rem; font-weight: 600; color: #64748b; }
+.hr-metric-value { display: block; font-size: 2.4rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin: 6px 0 4px; }
+.hr-metric-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; }
+.hr-metric-icon.ic-blue { background: #eef3ff; color: #4263eb; }
+.hr-metric-icon.ic-green { background: #ebfbee; color: #2f9e44; }
+.hr-metric-icon.ic-red { background: #fff0f0; color: #e03131; }
+.hr-metric-icon.ic-violet { background: #f3f0ff; color: #7048e8; }
+.hr-metric-icon.ic-amber { background: #fff4e0; color: #e8890c; }
+.hr-metric-bar { height: 6px; border-radius: 999px; background: #eef1f6; margin-top: 12px; overflow: hidden; }
+.hr-metric-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4263eb, #748ffc); }
