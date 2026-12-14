@@ -14,3 +14,5 @@
 
 /* blue sidebar */
 .hr-nav-group>summary{color:#344054}
+.hr-sidebar .hr-nav-group>summary:hover{background:#f1f5f9;color:#4263eb}
+.hr-sidebar .hr-nav-group[open]>summary{background:#eef3ff;color:#4263eb}
