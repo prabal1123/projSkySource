@@ -1541,40 +1541,36 @@ a:hover {
 /* Blue 'Hr' in the logo, like the landing page */
 .hr-brand-text strong span{color:var(--primary)}
 
+
 /* =========================================================
-   BLUE SIDEBAR (matches the landing page blue)
+   LIGHT SIDEBAR (white, blue only on the active page)
 ========================================================= */
-:root{
-    --sidebar:#4263eb; --sidebar-text:#ffffff;
-    --sidebar-muted:rgba(255,255,255,.72);
-    --sidebar-hover:rgba(255,255,255,.12);
-    --sidebar-panel:rgba(255,255,255,.10);
-    --sidebar-line:rgba(255,255,255,.18);
-}
-.hr-sidebar{background:var(--sidebar);color:#fff;border-right:0}
-.hr-sidebar{scrollbar-color:rgba(255,255,255,.35) transparent}
-.hr-sidebar-nav{scrollbar-color:rgba(255,255,255,.35) transparent}
-.hr-sidebar-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.35)}
-.hr-sidebar .hr-brand-row,.hr-sidebar .hr-brand-row:hover,.hr-sidebar .hr-brand-text strong{color:#fff}
-.hr-sidebar .hr-brand-text strong span{color:#dbe4ff}
-.hr-sidebar .hr-brand-text>span{color:rgba(255,255,255,.72)}
-.hr-sidebar .hr-brand-mark{background:#fff;color:#4263eb}
-.hr-sidebar .hr-org-pill{border-color:rgba(255,255,255,.28)}
-.hr-sidebar .hr-org-select,.hr-sidebar .hr-org-select option{color:#fff}
-.hr-sidebar .hr-org-select option{background:#3451d1}
-.hr-sidebar .hr-sidebar-section-title,.hr-sidebar .hr-sidebar-subheading{color:rgba(255,255,255,.65)}
-.hr-sidebar .hr-sidebar-link,.hr-sidebar .hr-sidebar-toggle{color:#fff;opacity:1}
-.hr-sidebar .hr-sidebar-link>i,.hr-sidebar .hr-sidebar-link-main>i{color:rgba(255,255,255,.85)}
-.hr-sidebar .hr-sidebar-link:hover,.hr-sidebar .hr-sidebar-link:focus{background:var(--sidebar-hover);color:#fff}
-.hr-sidebar .hr-sidebar-link:hover>i,.hr-sidebar .hr-sidebar-link:hover .hr-sidebar-link-main>i{color:#fff}
-.hr-sidebar .hr-sidebar-link.active,.hr-sidebar .hr-sidebar-link.active-parent{background:rgba(255,255,255,.2);color:#fff;box-shadow:inset 3px 0 0 #fff}
-.hr-sidebar .hr-sidebar-link.active>i,.hr-sidebar .hr-sidebar-link.active-parent .hr-sidebar-link-main>i{color:#fff}
-.hr-sidebar .hr-sidebar-chevron,.hr-sidebar .hr-sidebar-toggle[aria-expanded="true"] .hr-sidebar-chevron{color:rgba(255,255,255,.85) !important}
-.hr-sidebar .hr-sidebar-sub-link{color:rgba(255,255,255,.85)}
-.hr-sidebar .hr-sidebar-sub-link:hover,.hr-sidebar .hr-sidebar-sub-link.active{color:#fff}
-.hr-sidebar .hr-pill-badge{background:rgba(255,255,255,.22);color:#fff}
-.hr-sidebar .hr-sidebar-avatar{background:rgba(255,255,255,.22);color:#fff}
-.hr-sidebar .hr-sidebar-user-info strong{color:#fff}
-.hr-sidebar .hr-sidebar-user-info span{color:rgba(255,255,255,.72)}
-.hr-sidebar .hr-logout-btn{color:rgba(255,255,255,.85)}
-.hr-sidebar .hr-logout-btn:hover{color:#fff}
+:root{--sidebar:#fff;--sidebar-text:#17233b;--sidebar-muted:#64748b;--sidebar-hover:#f1f5f9;--sidebar-panel:#f8fafc;--sidebar-line:#e8edf3}
+.hr-sidebar{background:#fff;color:#17233b;border-right:1px solid #e8edf3;box-shadow:none}
+.hr-sidebar .hr-brand-row,.hr-sidebar .hr-brand-row:hover,.hr-sidebar .hr-brand-text strong{color:#17233b}
+.hr-sidebar .hr-brand-text strong span{color:#4263eb}
+.hr-sidebar .hr-brand-mark{background:#4263eb;color:#fff}
+.hr-sidebar .hr-org-pill{background:#f8fafc;border-color:#e8edf3}
+.hr-sidebar .hr-org-select,.hr-sidebar .hr-org-select option{color:#17233b}
+.hr-sidebar .hr-org-select option{background:#fff}
+.hr-sidebar .hr-sidebar-section-title,.hr-sidebar .hr-sidebar-subheading{color:#94a3b8}
+.hr-sidebar .hr-sidebar-link,.hr-sidebar .hr-sidebar-toggle{color:#344054;opacity:1;border-radius:10px;font-weight:500}
+.hr-sidebar .hr-sidebar-link>i,.hr-sidebar .hr-sidebar-link-main>i{color:#64748b}
+.hr-sidebar .hr-sidebar-link:hover,.hr-sidebar .hr-sidebar-link:focus{background:#f1f5f9;color:#17233b}
+.hr-sidebar .hr-sidebar-link:hover>i,.hr-sidebar .hr-sidebar-link:hover .hr-sidebar-link-main>i{color:#4263eb}
+.hr-sidebar .hr-sidebar-link.active-parent{background:#eef3ff;color:#4263eb;box-shadow:none}
+.hr-sidebar .hr-sidebar-link.active-parent .hr-sidebar-link-main>i{color:#4263eb}
+.hr-sidebar .hr-sidebar-link.active{background:#4263eb;color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(66,99,235,.28)}
+.hr-sidebar .hr-sidebar-link.active>i,.hr-sidebar .hr-sidebar-link.active .hr-sidebar-link-main>i{color:#fff}
+.hr-sidebar .hr-sidebar-chevron{color:#94a3b8 !important}
+.hr-sidebar .hr-sidebar-toggle[aria-expanded="true"] .hr-sidebar-chevron{color:#4263eb !important}
+.hr-sidebar .hr-sidebar-submenu{background:#f8fafc}
+.hr-sidebar .hr-sidebar-sub-link{color:#475467}
+.hr-sidebar .hr-sidebar-sub-link:hover{color:#4263eb}
+.hr-sidebar .hr-sidebar-sub-link.active{color:#4263eb;font-weight:700}
+.hr-sidebar .hr-pill-badge{background:#eef3ff;color:#4263eb}
+.hr-sidebar .hr-sidebar-avatar{background:#4263eb;color:#fff}
+.hr-sidebar .hr-sidebar-user-info strong{color:#17233b}
+.hr-sidebar .hr-sidebar-user-info span{color:#64748b}
+.hr-sidebar .hr-logout-btn{color:#64748b}
+.hr-sidebar .hr-logout-btn:hover{color:#4263eb}
