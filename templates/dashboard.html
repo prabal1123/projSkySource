@@ -425,7 +425,7 @@
                         <select
                             name="attendance_period"
                             class="attendance-period-select"
-                            onchange="this.form.submit()"
+                            onchange="this.form.requestSubmit()"
                         >
                             <option value="today" {% if attendance_period == "today" %}selected{% endif %}>Today</option>
                             <option value="7" {% if attendance_period == "7" %}selected{% endif %}>Last 7 Days</option>
@@ -1048,6 +1048,27 @@
 
 </div>
 
+<script>
+document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form.matches('.attendance-period-form')) return;
+    e.preventDefault();
+    var url = new URL(window.location.href);
+    url.search = new URLSearchParams(new FormData(form)).toString();
+    var card = form.closest('.hr-card');
+    card.style.opacity = '0.6';
+    fetch(url, { credentials: 'same-origin' })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(function (html) {
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var fresh = doc.querySelector('.attendance-period-form').closest('.hr-card');
+            fresh.style.animation = 'none';
+            card.replaceWith(fresh);
+            history.replaceState(null, '', url);
+        })
+        .catch(function () { window.location.assign(url); });
+});
+</script>
 <script src="{% static 'js/checkin.js' %}"></script>
 
 {% endblock %}

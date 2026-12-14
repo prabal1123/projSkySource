@@ -1236,3 +1236,25 @@ a.hr-metric-card:hover {
 .hr-row-split.hr-row-split-single {
     grid-template-columns: minmax(0, 1fr);
 }
+
+/* =========================================================
+   DASHBOARD MOTION AND POLISH
+========================================================= */
+.hr-welcome{background:linear-gradient(120deg,#ffffff 55%,#eef3ff 100%)}
+.hr-welcome,.hr-card,.hr-metric-card{border-radius:16px}
+.hr-card,.hr-metric-card{box-shadow:0 4px 16px rgba(16,24,40,.06)}
+.hr-metric-card,.hr-card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.hr-metric-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(66,99,235,.16);border-color:#b9c6ff}
+.hr-card:hover{box-shadow:0 12px 30px rgba(16,24,40,.10)}
+.hr-card tbody tr:hover>td{background:#f5f8ff}
+
+@media (prefers-reduced-motion:no-preference){
+  @keyframes hr-rise{from{opacity:0;transform:translateY(16px)}}
+  .hr-welcome,.hr-metric-card,.hr-card{animation:hr-rise .5s ease backwards}
+  .hr-metric-card:nth-child(1){animation-delay:.08s}
+  .hr-metric-card:nth-child(2){animation-delay:.14s}
+  .hr-metric-card:nth-child(3){animation-delay:.2s}
+  .hr-metric-card:nth-child(4){animation-delay:.26s}
+  .hr-metric-card:nth-child(5){animation-delay:.32s}
+  .hr-card{animation-delay:.36s}
+}
