@@ -48,3 +48,42 @@ def project_overview(org, today):
             "done": done.get(p.pk, 0),
         })
     return {"rows": rows, "unassigned": people.get(None, 0)}
+
+
+def bcas_overview(org, today):
+    from .models import BCASPass
+
+    passes = BCASPass.objects.filter(organization=org).select_related(
+        "employee__user", "airport"
+    )
+    total = 0
+    expired = 0
+    police_pending = 0
+    expiring = []
+    for p in passes:
+        total += 1
+        status = p.status
+        if status == "EXPIRED":
+            expired += 1
+        elif status == "ACTIVE":
+            days_left = (p.expiry_date - today).days
+            if days_left <= 30:
+                user = p.employee.user
+                expiring.append({
+                    "name": user.get_full_name() or user.username,
+                    "pass_type": p.get_pass_type_display(),
+                    "airport": p.airport.code,
+                    "expiry_date": p.expiry_date,
+                    "days_left": days_left,
+                    "urgent": days_left <= 7,
+                })
+        if p.police_verification_pending:
+            police_pending += 1
+    expiring.sort(key=lambda r: r["expiry_date"])
+    return {
+        "total": total,
+        "expiring_count": len(expiring),
+        "expired_count": expired,
+        "police_pending": police_pending,
+        "expiring": expiring[:5],
+    }

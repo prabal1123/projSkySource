@@ -1835,6 +1835,16 @@ def dashboard_view(request):
             request.current_org, today
         )
 
+    if (
+        is_admin_view
+        and "bcas" in modules_for_request(request)
+        and user_has_permission(request.user, "manage_employees")
+    ):
+        from appEmp.dashboard_stats import bcas_overview
+        context['bcas_overview'] = bcas_overview(
+            request.current_org, today
+        )
+
     return render(
         request,
         "dashboard.html",
