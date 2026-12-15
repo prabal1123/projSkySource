@@ -86,7 +86,7 @@ CORE_URL_NAMES = {
     "dashboard", "employeeList", "employeeListPdf", "myProfile", "editProfile",
     "register", "verificationStats", "verificationQuickUpdate",
     "create_organization", "switch_organization",
-    "home", "demo_request", "login", "logout", "verify_otp", "contact_us",
+    "home", "product_demo", "demo_request", "login", "logout", "verify_otp", "contact_us",
     "health",
 }
 
