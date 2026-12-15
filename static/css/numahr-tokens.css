@@ -6,22 +6,22 @@
 
 :root {
 /* Surfaces and text */
---nh-bg: #faf5ed;
---nh-paper: #fefbf6;
---nh-ink: #221812;
---nh-ink-soft: #3a2e26;
---nh-muted: #ede7de;
---nh-muted-fg: #645850;
---nh-border: #d6ccc1;
---nh-border-strong: #bfb2a4;
+--nh-bg: #f5f7fb;
+--nh-paper: #ffffff;
+--nh-ink: #17233b;
+--nh-ink-soft: #344054;
+--nh-muted: #eef1f6;
+--nh-muted-fg: #64748b;
+--nh-border: #e6eaf0;
+--nh-border-strong: #d0d5dd;
 
 /* Brand accent (dark green) */
---nh-primary: #125531;
---nh-primary-hover: #0d4428;
---nh-primary-fg: #fcf8f1;
---nh-primary-soft: #dfece4;
---nh-primary-line: #b5d2c0;
---nh-primary-on-ink: #7cc49a;
+--nh-primary: #4263eb;
+--nh-primary-hover: #3451d1;
+--nh-primary-fg: #ffffff;
+--nh-primary-soft: #eef3ff;
+--nh-primary-line: #bfd0ff;
+--nh-primary-on-ink: #a5b8ff;
 
 /* Status colours (kept apart from the brand accent) */
 --nh-success: #2f6b4f;
@@ -33,24 +33,24 @@
 --nh-danger-line: #efc4bf;
 
 /* Sidebar (light, warm) */
---nh-sidebar-bg: #f2ebe0;
---nh-sidebar-brand-bg: #fefbf6;
---nh-sidebar-border: #d6ccc1;
---nh-sidebar-text: #3a2e26;
---nh-sidebar-muted: #7d7066;
---nh-sidebar-hover: #ebe3d7;
---nh-sidebar-active: #dfece4;
---nh-sidebar-active-line: #b5d2c0;
+--nh-sidebar-bg: #eef3ff;
+--nh-sidebar-brand-bg: #ffffff;
+--nh-sidebar-border: #dbe4ff;
+--nh-sidebar-text: #344054;
+--nh-sidebar-muted: #64748b;
+--nh-sidebar-hover: #e4ecff;
+--nh-sidebar-active: #e4ecff;
+--nh-sidebar-active-line: #bfd0ff;
 
 /* Type */
---nh-font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
---nh-font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+--nh-font-display: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+--nh-font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
 --nh-font-mono: "JetBrains Mono", ui-monospace, monospace;
 
 /* Shape and depth */
---nh-radius-sm: 4px;
---nh-radius: 8px;
---nh-radius-lg: 14px;
---nh-shadow-sm: 0 1px 3px rgba(34, 24, 18, 0.06);
---nh-shadow-md: 0 10px 28px -12px rgba(34, 24, 18, 0.22);
+--nh-radius-sm: 6px;
+--nh-radius: 10px;
+--nh-radius-lg: 16px;
+--nh-shadow-sm: 0 2px 10px rgba(16, 24, 40, 0.05);
+--nh-shadow-md: 0 14px 34px -14px rgba(16, 24, 40, 0.22);
 }

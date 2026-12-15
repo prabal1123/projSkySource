@@ -8,8 +8,8 @@
     --ink: #101828;
     --ink-soft: #667085;
     --navy: #16233D;
-    --teal: #0F9E96;
-    --teal-soft: #E3F5F3;
+    --teal: #4263eb;
+    --teal-soft: #eef3ff;
     --amber: #B76E1D;
     --amber-soft: #FBEEDD;
     --rose: #B5433A;
@@ -25,7 +25,7 @@
     color: #ffffff !important;
 }
 
-    font-family: 'Inter', -apple-system, sans-serif;
+    font-family: 'DM Sans', -apple-system, sans-serif;
     color: var(--ink);
     background: var(--bg);
     padding: 1.25rem 0 1.5rem;  
@@ -34,7 +34,7 @@
 
 .sky-dashboard h1, .sky-dashboard h2, .sky-dashboard h3,
 .sky-dashboard h4, .sky-dashboard h5, .sky-dashboard h6 {
-    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-family: 'DM Sans', sans-serif;
     letter-spacing: -0.01em;
     
 }
@@ -280,7 +280,7 @@
 }
 
 .sky-punch-btn {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'DM Sans', sans-serif;
     font-weight: 600;
     font-size: 0.95rem;
     border: none;
@@ -321,7 +321,7 @@
     border: 1px solid var(--border);
     border-radius: 6px;
     padding: 0.55rem 0.75rem;
-    font-family: 'Inter', sans-serif;
+    font-family: 'DM Sans', sans-serif;
     font-size: 0.9rem;
     color: var(--ink);
     background: #fff;
@@ -348,7 +348,7 @@
 }
 
 .sky-cancel-link {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'DM Sans', sans-serif;
     font-weight: 500;
     font-size: 0.9rem;
     color: var(--ink-soft);
@@ -360,7 +360,7 @@
 .sky-cancel-link:hover { border-color: var(--slate); color: var(--ink); }
 
 .sky-header-btn {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'DM Sans', sans-serif;
     font-weight: 600;
     font-size: 0.88rem;
     background: var(--teal);
@@ -375,7 +375,7 @@
 /* ── Salary block — add to dashboard.css (near your other .sky-dashboard rules) ── */
 
 .sky-salary-card {
-  border: 1px solid rgba(15, 158, 150, 0.25);
+  border: 1px solid rgba(66, 99, 235, 0.25);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -386,7 +386,7 @@
   align-items: center;
   background: var(--ink-navy, #0F172A);
   color: #fff;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "DM Sans", sans-serif;
   font-weight: 600;
   padding: 0.75rem 1rem;
 }
@@ -415,7 +415,7 @@
 }
 
 .sky-salary-stat--accent .sky-value {
-  color: var(--teal, #0F9E96);
+  color: var(--teal, #4263eb);
 }
 
 .mono {
@@ -423,8 +423,8 @@
 }
 
 .btn-teal {
-  background: var(--teal, #0F9E96);
-  border-color: var(--teal, #0F9E96);
+  background: var(--teal, #4263eb);
+  border-color: var(--teal, #4263eb);
   color: #fff;
 }
 
@@ -540,7 +540,7 @@
 }
 
 .attendance-today {
-    outline: 2px solid #0f9e96;
+    outline: 2px solid #4263eb;
     outline-offset: -2px;
 }
 
@@ -1362,7 +1362,7 @@ a.sky-action-card:hover {
     border: 1px solid var(--border);
     border-radius: 6px;
     padding: 0.55rem 0.75rem;
-    font-family: 'Inter', sans-serif;
+    font-family: 'DM Sans', sans-serif;
     font-size: 0.9rem;
     color: var(--ink);
     background: #fff;
@@ -1396,7 +1396,7 @@ a.sky-action-card:hover {
 }
 
 .sky-identity-role {
-    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-family: 'DM Sans', sans-serif;
     font-size: 0.98rem;
     font-weight: 600;
     color: var(--ink);

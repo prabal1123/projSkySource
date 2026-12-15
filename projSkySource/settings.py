@@ -338,5 +338,3 @@ if USE_S3:
     }
 
 
-LITE_SIGNUP_URL = "https://lite.numa-hr.com/register/"
-LITE_LOGIN_URL = "https://lite.numa-hr.com/login/"
