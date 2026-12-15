@@ -1520,7 +1520,8 @@ def dashboard_view(request):
         pending_document_reviews_count = (
             empDocument.objects.filter(
                 employee__organization=request.current_org,
-                is_verified=False
+                is_verified=False,
+                is_rejected=False
             ).count()
         )
 
@@ -1831,6 +1832,16 @@ def dashboard_view(request):
     if is_admin_view and "projects" in modules_for_request(request):
         from appEmp.dashboard_stats import project_overview
         context['admin_projects'] = project_overview(
+            request.current_org, today
+        )
+
+    if (
+        is_admin_view
+        and "bcas" in modules_for_request(request)
+        and user_has_permission(request.user, "manage_employees")
+    ):
+        from appEmp.dashboard_stats import bcas_overview
+        context['bcas_overview'] = bcas_overview(
             request.current_org, today
         )
 

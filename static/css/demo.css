@@ -1,0 +1,18 @@
+.hr-sidebar-section-top{padding-top:10px}
+.hr-nav-group{margin:2px 0 4px}
+.hr-nav-group>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;color:#344054;font-size:14px;font-weight:600;cursor:pointer;user-select:none}
+.hr-nav-group>summary::-webkit-details-marker{display:none}
+.hr-nav-group>summary>i:first-child{width:18px;color:var(--sidebar-muted);text-align:center}
+.hr-nav-group>summary:hover{background:var(--sidebar-hover);color:#fff}
+.hr-nav-chevron{margin-left:auto;font-size:11px;color:#667085;transition:transform .2s}
+.hr-nav-group[open]>summary .hr-nav-chevron{transform:rotate(180deg);color:#fff}
+.hr-nav-group-body{margin:2px 0 6px 20px;padding-left:8px;border-left:1px solid var(--sidebar-line)}
+.hr-nav-group-body .hr-sidebar-link{margin-bottom:1px;padding:7px 10px;font-size:13px;font-weight:500}
+.demo-form{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.demo-form .form-control,.demo-form .form-select{width:auto;min-width:200px;max-width:100%}
+#view>*{margin-bottom:1rem}
+
+/* blue sidebar */
+.hr-nav-group>summary{color:#344054}
+.hr-sidebar .hr-nav-group>summary:hover{background:#f1f5f9;color:#4263eb}
+.hr-sidebar .hr-nav-group[open]>summary{background:#eef3ff;color:#4263eb}

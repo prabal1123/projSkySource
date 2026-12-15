@@ -50,6 +50,24 @@
     </section>
 
 
+    {# GREETING BY TIME OF DAY #}
+    <script>
+    (function () {
+        var hour = new Date().getHours();
+        var word = hour < 12 ? "Good morning" : (hour < 17 ? "Good afternoon" : "Good evening");
+        var h = document.querySelector(".hr-welcome h1");
+        if (h === null) { return; }
+        var n = h.firstChild;
+        while (n) {
+            if (n.nodeType === 3 && n.nodeValue.indexOf("Good day") > -1) {
+                n.nodeValue = n.nodeValue.replace("Good day", word);
+                break;
+            }
+            n = n.nextSibling;
+        }
+    })();
+    </script>
+
     <!-- TOP METRICS -->
 
     <section class="hr-metric-grid">
@@ -61,7 +79,7 @@
             class="hr-metric-card"
         >
             <div class="hr-metric-top">
-                <span class="hr-metric-label">Total Employees</span>
+                <span class="hr-metric-label">Total Employees</span><span class="hr-metric-icon ic-blue"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
             </div>
 
             <strong class="hr-metric-value">{{ total_employees }}</strong>
@@ -75,12 +93,12 @@
 
         <div class="hr-metric-card metric-green">
             <div class="hr-metric-top">
-                <span class="hr-metric-label">Present Today</span>
+                <span class="hr-metric-label">Present Today</span><span class="hr-metric-icon ic-green"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg></span>
             </div>
 
             <strong class="hr-metric-value">{{ attendance_summary.present }}</strong>
 
-            <span class="hr-metric-note">{{ attendance_percentage }}% attendance</span>
+            <span class="hr-metric-note">{{ attendance_percentage }}% attendance</span><div class="hr-metric-bar"><span style="width: {{ attendance_percentage|floatformat:0 }}%"></span></div>
         </div>
 
 
@@ -88,7 +106,7 @@
 
         <div class="hr-metric-card metric-coral">
             <div class="hr-metric-top">
-                <span class="hr-metric-label">Absent Today</span>
+                <span class="hr-metric-label">Absent Today</span><span class="hr-metric-icon ic-red"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" y1="8" x2="22" y2="13"/><line x1="22" y1="8" x2="17" y2="13"/></svg></span>
             </div>
 
             <strong class="hr-metric-value">{{ attendance_summary.absent }}</strong>
@@ -103,7 +121,7 @@
 
         <div class="hr-metric-card">
             <div class="hr-metric-top">
-                <span class="hr-metric-label">On Leave</span>
+                <span class="hr-metric-label">On Leave</span><span class="hr-metric-icon ic-violet"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
             </div>
 
             <strong class="hr-metric-value">{{ attendance_summary.leave }}</strong>
@@ -118,7 +136,7 @@
 
         <div class="hr-metric-card metric-pending{% if pending_hr_actions_count %} has-items{% endif %}">
             <div class="hr-metric-top">
-                <span class="hr-metric-label">Pending Actions</span>
+                <span class="hr-metric-label">Pending Actions</span><span class="hr-metric-icon ic-amber"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
             </div>
 
             <strong class="hr-metric-value">{{ pending_hr_actions_count }}</strong>
@@ -132,7 +150,68 @@
 
     <!-- MAIN DASHBOARD -->
 
+    {# ANALYTICS ROW #}
+    {% if 'attendance' in org_modules %}
+    <section class="hr-chart-row">
+        <article class="hr-card">
+            <div class="hr-card-header">
+                <div>
+                    <span class="hr-section-label">LAST 7 DAYS</span>
+                    <h2>Attendance trend</h2>
+                </div>
+            </div>
+            <div class="hr-chart-box"><canvas id="chartTrend"></canvas></div>
+        </article>
+        <article class="hr-card">
+            <div class="hr-card-header">
+                <div>
+                    <span class="hr-section-label">TODAY</span>
+                    <h2>Attendance today</h2>
+                </div>
+            </div>
+            <div class="hr-chart-box"><canvas id="chartToday"></canvas></div>
+        </article>
+    </section>
+    {{ attendance_trend|json_script:"hr-trend-data" }}
+    {{ attendance_summary|json_script:"hr-today-data" }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="{% static 'js/dashboard_charts.js' %}"></script>
+    {% endif %}
+
     <section class="hr-main-grid">
+
+        {# BCAS EXPIRY #}
+        {% if bcas_overview and bcas_overview.total %}
+        <article class="hr-card hr-bcas-card">
+            <div class="hr-card-header">
+                <div>
+                    <span class="hr-section-label">BCAS PASSES</span>
+                    <h2>Pass expiry watch</h2>
+                </div>
+                <a href="{% url 'bcasPassDashboard' %}" class="hr-text-link">All passes &rarr;</a>
+            </div>
+            <div class="hr-bcas-stats">
+                <div class="hr-bcas-stat amber"><strong>{{ bcas_overview.expiring_count }}</strong><span>Expiring in 30 days</span></div>
+                <div class="hr-bcas-stat red"><strong>{{ bcas_overview.expired_count }}</strong><span>Expired</span></div>
+                <div class="hr-bcas-stat blue"><strong>{{ bcas_overview.police_pending }}</strong><span>Police verification pending</span></div>
+            </div>
+            {% if bcas_overview.expiring %}
+            <ul class="hr-bcas-list">
+                {% for p in bcas_overview.expiring %}
+                <li>
+                    <div><strong>{{ p.name }}</strong><span>{{ p.pass_type }} &middot; {{ p.airport }}</span></div>
+                    <div class="hr-bcas-when">
+                        <span>{{ p.expiry_date|date:"j M Y" }}</span>
+                        <b class="{% if p.urgent %}urgent{% endif %}">{% if p.days_left == 0 %}Today{% else %}{{ p.days_left }}d left{% endif %}</b>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="hr-empty-state">No passes expiring in the next 30 days.</div>
+            {% endif %}
+        </article>
+        {% endif %}
 
         <!-- ROW 1: PROJECTS + HOLIDAYS (left)  |  PENDING HR WORK (right) -->
 
@@ -157,6 +236,14 @@
                     </div>
 
                     {% if admin_projects.rows or admin_projects.unassigned %}
+                    {% if admin_projects.rows %}
+                    <div class="hr-projects-chart-box" id="chartProjectsBox"><canvas id="chartProjects"></canvas></div>
+                    {{ admin_projects.rows|json_script:"hr-projects-data" }}
+                    {% if 'attendance' not in org_modules %}
+                    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+                    <script src="{% static 'js/dashboard_charts.js' %}"></script>
+                    {% endif %}
+                    {% endif %}
 
                         <div class="table-responsive">
 
@@ -278,14 +365,36 @@
                 </div>
 
                 <div class="hr-action-list">
+                    <div class="hr-action-clear">All caught up. Nothing needs your attention.</div>
+                    <button type="button" class="hr-action-toggle">Show more</button>
+                    <script>
+                    document.addEventListener("DOMContentLoaded", function () {
+                        var list = document.querySelector(".hr-action-list");
+                        if (list === null) { return; }
+                        var btn = list.querySelector(".hr-action-toggle");
+                        var zero = list.querySelectorAll(".hr-action-row.is-zero").length;
+                        var active = list.querySelectorAll(".hr-action-row.has-items").length;
+                        if (active === 0) { list.classList.add("all-clear"); }
+                        if (btn === null) { return; }
+                        if (zero === 0) { btn.style.display = "none"; return; }
+                        function label() {
+                            btn.textContent = list.classList.contains("show-all") ? "Show less" : "Show " + zero + " more";
+                        }
+                        btn.addEventListener("click", function () {
+                            list.classList.toggle("show-all");
+                            label();
+                        });
+                        label();
+                    });
+                    </script>
 
                     {% if can_review_leave %}
 
                         {% if 'leave' in org_modules %}
                         <!-- Leave -->
 
-                        <a href="{% url 'pendingLeaveRequests' %}" class="hr-action-row">
-                            <span class="action-row-icon">L</span>
+                        <a href="{% url 'pendingLeaveRequests' %}" class="hr-action-row{% if pending_leave_requests_count %} has-items{% else %} is-zero{% endif %}">
+                            <span class="action-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
                             <div>
                                 <strong>Leave Requests</strong>
                                 <span>Awaiting approval</span>
@@ -297,8 +406,8 @@
                         {% if 'holidays' in org_modules %}
                         <!-- Optional Holiday -->
 
-                        <a href="{% url 'pendingOptionalHolidayRequests' %}" class="hr-action-row">
-                            <span class="action-row-icon coral">H</span>
+                        <a href="{% url 'pendingOptionalHolidayRequests' %}" class="hr-action-row{% if pending_optional_holiday_requests_count %} has-items{% else %} is-zero{% endif %}">
+                            <span class="action-row-icon coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span>
                             <div>
                                 <strong>Optional Holidays</strong>
                                 <span>Requests waiting for review</span>
@@ -312,8 +421,8 @@
 
                     {% if can_review_attendance_exception and 'attendance' in org_modules %}
 
-                        <a href="{% url 'pendingAttendanceExceptions' %}" class="hr-action-row">
-                            <span class="action-row-icon">A</span>
+                        <a href="{% url 'pendingAttendanceExceptions' %}" class="hr-action-row{% if pending_attendance_exceptions_count %} has-items{% else %} is-zero{% endif %}">
+                            <span class="action-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
                             <div>
                                 <strong>Attendance Exceptions</strong>
                                 <span>Correction requests</span>
@@ -328,8 +437,8 @@
 
                         <!-- Document Review -->
 
-                        <a href="{% url 'hr_document_list' %}" class="hr-action-row">
-                            <span class="action-row-icon">D</span>
+                        <a href="{% url 'hr_document_list' %}" class="hr-action-row{% if pending_document_reviews_count %} has-items{% else %} is-zero{% endif %}">
+                            <span class="action-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg></span>
                             <div>
                                 <strong>Document Review</strong>
                                 <span>Employee documents awaiting verification</span>
@@ -342,8 +451,8 @@
 
                     {% if can_view_all_clearance_requests and 'exit_clearance' in org_modules %}
 
-                        <a href="{% url 'pendingResignations' %}" class="hr-action-row">
-                            <span class="action-row-icon coral">X</span>
+                        <a href="{% url 'pendingResignations' %}" class="hr-action-row{% if pending_resignations_count %} has-items{% else %} is-zero{% endif %}">
+                            <span class="action-row-icon coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span>
                             <div>
                                 <strong>Resignations</strong>
                                 <span>Awaiting HR action</span>
@@ -356,8 +465,8 @@
 
                     {% if can_review_manager_noc and 'exit_clearance' in org_modules %}
 
-                        <a href="{% url 'managerClearanceQueue' %}" class="hr-action-row">
-                            <span class="action-row-icon">M</span>
+                        <a href="{% url 'managerClearanceQueue' %}" class="hr-action-row{% if pending_manager_noc_count %} has-items{% else %} is-zero{% endif %}">
+                            <span class="action-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg></span>
                             <div>
                                 <strong>Manager NOCs</strong>
                                 <span>Clearance pending</span>
@@ -370,8 +479,8 @@
 
                     {% if can_review_finance_noc and 'exit_clearance' in org_modules %}
 
-                        <a href="{% url 'financeClearanceQueue' %}" class="hr-action-row">
-                            <span class="action-row-icon">F</span>
+                        <a href="{% url 'financeClearanceQueue' %}" class="hr-action-row{% if pending_finance_noc_count %} has-items{% else %} is-zero{% endif %}">
+                            <span class="action-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>
                             <div>
                                 <strong>Finance NOCs</strong>
                                 <span>Finance clearance pending</span>
@@ -384,8 +493,8 @@
 
                     {% if can_finalize_employee_exit and 'exit_clearance' in org_modules %}
 
-                        <a href="{% url 'readyForFinalization' %}" class="hr-action-row">
-                            <span class="action-row-icon coral">✓</span>
+                        <a href="{% url 'readyForFinalization' %}" class="hr-action-row{% if ready_for_finalization_count %} has-items{% else %} is-zero{% endif %}">
+                            <span class="action-row-icon coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></span>
                             <div>
                                 <strong>Exit Finalization</strong>
                                 <span>Ready to finalize</span>
@@ -425,7 +534,7 @@
                         <select
                             name="attendance_period"
                             class="attendance-period-select"
-                            onchange="this.form.submit()"
+                            onchange="this.form.requestSubmit()"
                         >
                             <option value="today" {% if attendance_period == "today" %}selected{% endif %}>Today</option>
                             <option value="7" {% if attendance_period == "7" %}selected{% endif %}>Last 7 Days</option>
@@ -1048,6 +1157,27 @@
 
 </div>
 
+<script>
+document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form.matches('.attendance-period-form')) return;
+    e.preventDefault();
+    var url = new URL(window.location.href);
+    url.search = new URLSearchParams(new FormData(form)).toString();
+    var card = form.closest('.hr-card');
+    card.style.opacity = '0.6';
+    fetch(url, { credentials: 'same-origin' })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(function (html) {
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var fresh = doc.querySelector('.attendance-period-form').closest('.hr-card');
+            fresh.style.animation = 'none';
+            card.replaceWith(fresh);
+            history.replaceState(null, '', url);
+        })
+        .catch(function () { window.location.assign(url); });
+});
+</script>
 <script src="{% static 'js/checkin.js' %}"></script>
 
 {% endblock %}

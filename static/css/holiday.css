@@ -112,8 +112,8 @@
 }
 
 .holiday-badge-mandatory {
-    background: #eef2ff;
-    color: #4f46e5;
+    background: #eef3ff;
+    color: #4263eb;
 }
 
 .holiday-badge-optional {
@@ -320,7 +320,7 @@
 }
 
 .holiday-mini-month:hover {
-    color: #4f46e5;
+    color: #4263eb;
 }
 
 .holiday-mini-grid {
@@ -376,7 +376,7 @@
 }
 
 .holiday-mini-dot-mandatory {
-    background: #4f46e5;
+    background: #4263eb;
 }
 
 .holiday-mini-dot-optional {

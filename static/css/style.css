@@ -16,21 +16,22 @@
     --muted: #6b7280;
     --border: #e6eaf0;
     --border-strong: #d0d5dd;
-    --primary: #315bea;
-    --primary-dark: #2448c9;
+    --primary: #4263eb;
+    --primary-dark: #3451d1;
     --primary-soft: #eff6ff;
     --primary-line: #bfdbfe;
     --success: #067647;
     --danger: #ef4444;
     --warning: #b54708;
 
-    --sidebar: #101828;
-    --sidebar-muted: #98a2b3;
-    --sidebar-hover: #1d2939;
-    --sidebar-panel: #182230;
-    --sidebar-line: #243044;
+    --sidebar: #ffffff;
+    --sidebar-text: #17233b;
+    --sidebar-muted: #64748b;
+    --sidebar-hover: #eef3ff;
+    --sidebar-panel: #f8fafc;
+    --sidebar-line: #e8edf3;
 
-    --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-body: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
     --sidebar-width: 255px;
 }
@@ -83,26 +84,26 @@
    ========================================================== */
 
 :root {
-    --bs-primary: #315bea;
-    --bs-primary-rgb: 49, 91, 234;
-    --bs-link-color: #315bea;
-    --bs-link-color-rgb: 49, 91, 234;
-    --bs-link-hover-color: #2448c9;
-    --bs-link-hover-color-rgb: 36, 72, 201;
+    --bs-primary: #4263eb;
+    --bs-primary-rgb: 66, 99, 235;
+    --bs-link-color: #4263eb;
+    --bs-link-color-rgb: 66, 99, 235;
+    --bs-link-hover-color: #3451d1;
+    --bs-link-hover-color-rgb: 52, 81, 209;
 
     --bs-body-bg: #f5f7fb;
     --bs-body-color: #172033;
     --bs-body-color-rgb: 23, 32, 51;
     --bs-secondary-color: #6b7280;
     --bs-border-color: #e6eaf0;
-    --bs-body-font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --bs-body-font-family: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
     --bs-border-radius: 0.5rem;
     --bs-border-radius-sm: 0.375rem;
     --bs-border-radius-lg: 0.875rem;
     --bs-border-radius-xl: 1rem;
 
-    --bs-focus-ring-color: rgba(49, 91, 234, 0.18);
+    --bs-focus-ring-color: rgba(66, 99, 235, 0.18);
 }
 
 
@@ -232,7 +233,8 @@ a:hover {
     flex-direction: column;
     overflow: hidden;
     background: var(--sidebar);
-    color: #ffffff;
+    border-right: 1px solid var(--sidebar-line);
+    color: var(--sidebar-text);
     z-index: 1040;
     transition: transform 0.25s ease;
 }
@@ -254,12 +256,12 @@ a:hover {
     align-items: center;
     gap: 10px;
     padding: 4px 10px 0;
-    color: #ffffff;
+    color: var(--sidebar-text);
     text-decoration: none;
 }
 
 .hr-brand-row:hover {
-    color: #ffffff;
+    color: var(--sidebar-text);
 }
 
 .hr-brand-mark {
@@ -282,7 +284,7 @@ a:hover {
 }
 
 .hr-brand-text strong {
-    color: #ffffff;
+    color: var(--sidebar-text);
     font-size: 18px;
     font-weight: 800;
     line-height: 1.15;
@@ -324,7 +326,7 @@ a:hover {
     border-radius: 0;
     box-shadow: none;
     outline: none;
-    color: #ffffff;
+    color: var(--sidebar-text);
     font: inherit;
     font-size: 13px;
     font-weight: 500;
@@ -335,7 +337,7 @@ a:hover {
 
 .hr-org-select option {
     background: var(--sidebar-panel);
-    color: #ffffff;
+    color: var(--sidebar-text);
 }
 
 .hr-select-chevron {
@@ -355,7 +357,7 @@ a:hover {
     overflow-y: auto;
     padding: 4px 14px 12px;
     scrollbar-width: thin;
-    scrollbar-color: #344054 transparent;
+    scrollbar-color: #cbd5e1 transparent;
 }
 
 .hr-sidebar-nav::-webkit-scrollbar {
@@ -367,7 +369,7 @@ a:hover {
 }
 
 .hr-sidebar-nav::-webkit-scrollbar-thumb {
-    background: #344054;
+    background: #cbd5e1;
     border-radius: 4px;
 }
 
@@ -397,7 +399,7 @@ a:hover {
     background: transparent;
     border: 0;
     border-radius: 8px;
-    color: #cbd5e1;
+    color: #344054;
     font-family: inherit;
     font-size: 14px;
     font-weight: 600;
@@ -424,13 +426,13 @@ a:hover {
 .hr-sidebar-link:hover,
 .hr-sidebar-link:focus {
     background: var(--sidebar-hover);
-    color: #ffffff;
+    color: var(--sidebar-text);
 }
 
 .hr-sidebar-link:hover > i,
 .hr-sidebar-link:hover .hr-sidebar-link-main > i,
 .hr-sidebar-link:focus > i {
-    color: #ffffff;
+    color: var(--primary);
 }
 
 .hr-sidebar-link:focus-visible,
@@ -440,21 +442,21 @@ a:hover {
 }
 
 .hr-sidebar-link.active {
-    background: var(--sidebar-hover);
-    color: #ffffff;
+    background: #eef3ff;
+    color: var(--primary);
     box-shadow: inset 3px 0 0 var(--primary);
 }
 
 .hr-sidebar-link.active > i {
-    color: #ffffff;
+    color: var(--primary);
 }
 
 .hr-sidebar-link.active-parent {
-    color: #ffffff;
+    color: var(--sidebar-text);
 }
 
 .hr-sidebar-link.active-parent .hr-sidebar-link-main > i {
-    color: #ffffff;
+    color: var(--primary);
 }
 
 
@@ -474,15 +476,15 @@ a:hover {
 
 .hr-sidebar-toggle[aria-expanded="true"] .hr-sidebar-chevron {
     transform: rotate(180deg);
-    color: #ffffff !important;
+    color: var(--sidebar-text) !important;
 }
 
 .hr-pill-badge {
     margin-left: auto;
     padding: 2px 8px;
-    background: rgba(49, 91, 234, 0.25);
+    background: rgba(66, 99, 235, 0.12);
     border-radius: 999px;
-    color: #b6c4ff;
+    color: var(--primary);
     font-size: 10px;
     font-weight: 700;
 }
@@ -518,19 +520,19 @@ a:hover {
     display: block;
     padding: 6px 8px;
     border-radius: 6px;
-    color: #aab7ca;
+    color: #475467;
     font-size: 13px;
     text-decoration: none;
 }
 
 .hr-sidebar-sub-link:hover {
     background: var(--sidebar-hover);
-    color: #ffffff;
+    color: var(--primary);
 }
 
 .hr-sidebar-sub-link.active {
     background: var(--sidebar-hover);
-    color: #ffffff;
+    color: var(--primary);
     font-weight: 700;
     box-shadow: inset 2px 0 0 var(--primary);
 }
@@ -576,7 +578,7 @@ a:hover {
 
 .hr-sidebar-user-info strong {
     overflow: hidden;
-    color: #ffffff;
+    color: var(--sidebar-text);
     font-size: 12px;
     font-weight: 700;
     text-overflow: ellipsis;
@@ -601,14 +603,14 @@ a:hover {
     background: transparent;
     border: 0;
     border-radius: 7px;
-    color: #aab7ca;
+    color: #64748b;
     font-size: 16px;
     cursor: pointer;
 }
 
 .hr-logout-btn:hover {
     background: var(--sidebar-hover);
-    color: #ffffff;
+    color: var(--primary);
 }
 
 
@@ -723,32 +725,32 @@ a:hover {
 
 .btn-primary {
     --bs-btn-color: #ffffff;
-    --bs-btn-bg: #315bea;
-    --bs-btn-border-color: #315bea;
+    --bs-btn-bg: #4263eb;
+    --bs-btn-border-color: #4263eb;
     --bs-btn-hover-color: #ffffff;
-    --bs-btn-hover-bg: #2448c9;
-    --bs-btn-hover-border-color: #2448c9;
+    --bs-btn-hover-bg: #3451d1;
+    --bs-btn-hover-border-color: #3451d1;
     --bs-btn-active-color: #ffffff;
-    --bs-btn-active-bg: #2448c9;
-    --bs-btn-active-border-color: #2448c9;
+    --bs-btn-active-bg: #3451d1;
+    --bs-btn-active-border-color: #3451d1;
     --bs-btn-disabled-color: #ffffff;
-    --bs-btn-disabled-bg: #315bea;
-    --bs-btn-disabled-border-color: #315bea;
-    --bs-btn-focus-shadow-rgb: 49, 91, 234;
+    --bs-btn-disabled-bg: #4263eb;
+    --bs-btn-disabled-border-color: #4263eb;
+    --bs-btn-focus-shadow-rgb: 66, 99, 235;
 }
 
 .btn-outline-primary {
-    --bs-btn-color: #315bea;
+    --bs-btn-color: #4263eb;
     --bs-btn-border-color: #bfcdf8;
-    --bs-btn-hover-color: #2448c9;
+    --bs-btn-hover-color: #3451d1;
     --bs-btn-hover-bg: #eff6ff;
-    --bs-btn-hover-border-color: #315bea;
-    --bs-btn-active-color: #2448c9;
+    --bs-btn-hover-border-color: #4263eb;
+    --bs-btn-active-color: #3451d1;
     --bs-btn-active-bg: #eff6ff;
-    --bs-btn-active-border-color: #315bea;
-    --bs-btn-disabled-color: #315bea;
+    --bs-btn-active-border-color: #4263eb;
+    --bs-btn-disabled-color: #4263eb;
     --bs-btn-disabled-border-color: #bfcdf8;
-    --bs-btn-focus-shadow-rgb: 49, 91, 234;
+    --bs-btn-focus-shadow-rgb: 66, 99, 235;
 }
 
 .btn-light,
@@ -806,7 +808,7 @@ a:hover {
 .form-control:focus,
 .form-select:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 0.2rem rgba(49, 91, 234, 0.14);
+    box-shadow: 0 0 0 0.2rem rgba(66, 99, 235, 0.14);
 }
 
 .form-label {
@@ -822,7 +824,7 @@ a:hover {
 
 .form-check-input:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 0.2rem rgba(49, 91, 234, 0.14);
+    box-shadow: 0 0 0 0.2rem rgba(66, 99, 235, 0.14);
 }
 
 
@@ -943,7 +945,7 @@ a:hover {
     --bs-pagination-active-bg: var(--primary);
     --bs-pagination-active-border-color: var(--primary);
     --bs-pagination-focus-color: var(--primary-dark);
-    --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(49, 91, 234, 0.14);
+    --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(66, 99, 235, 0.14);
 }
 
 .nav {
@@ -1536,3 +1538,64 @@ a:hover {
     .people-grid { grid-template-columns: 1fr; }
     .card { padding: 17px; }
 }
+/* Blue 'Hr' in the logo, like the landing page */
+.hr-brand-text strong span{color:var(--primary)}
+
+
+/* =========================================================
+   LIGHT SIDEBAR (white, blue only on the active page)
+========================================================= */
+:root{--sidebar:#fff;--sidebar-text:#17233b;--sidebar-muted:#64748b;--sidebar-hover:#f1f5f9;--sidebar-panel:#f8fafc;--sidebar-line:#e8edf3}
+.hr-sidebar{background:#fff;color:#17233b;border-right:1px solid #e8edf3;box-shadow:none}
+.hr-sidebar .hr-brand-row,.hr-sidebar .hr-brand-row:hover,.hr-sidebar .hr-brand-text strong{color:#17233b}
+.hr-sidebar .hr-brand-text strong span{color:#4263eb}
+.hr-sidebar .hr-brand-mark{background:#4263eb;color:#fff}
+.hr-sidebar .hr-org-pill{background:#f8fafc;border-color:#e8edf3}
+.hr-sidebar .hr-org-select,.hr-sidebar .hr-org-select option{color:#17233b}
+.hr-sidebar .hr-org-select option{background:#fff}
+.hr-sidebar .hr-sidebar-section-title,.hr-sidebar .hr-sidebar-subheading{color:#94a3b8}
+.hr-sidebar .hr-sidebar-link,.hr-sidebar .hr-sidebar-toggle{color:#344054;opacity:1;border-radius:10px;font-weight:500}
+.hr-sidebar .hr-sidebar-link>i,.hr-sidebar .hr-sidebar-link-main>i{color:#64748b}
+.hr-sidebar .hr-sidebar-link:hover,.hr-sidebar .hr-sidebar-link:focus{background:#f1f5f9;color:#17233b}
+.hr-sidebar .hr-sidebar-link:hover>i,.hr-sidebar .hr-sidebar-link:hover .hr-sidebar-link-main>i{color:#4263eb}
+.hr-sidebar .hr-sidebar-link.active-parent{background:#eef3ff;color:#4263eb;box-shadow:none}
+.hr-sidebar .hr-sidebar-link.active-parent .hr-sidebar-link-main>i{color:#4263eb}
+.hr-sidebar .hr-sidebar-link.active{background:#4263eb;color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(66,99,235,.28)}
+.hr-sidebar .hr-sidebar-link.active>i,.hr-sidebar .hr-sidebar-link.active .hr-sidebar-link-main>i{color:#fff}
+.hr-sidebar .hr-sidebar-chevron{color:#94a3b8 !important}
+.hr-sidebar .hr-sidebar-toggle[aria-expanded="true"] .hr-sidebar-chevron{color:#4263eb !important}
+.hr-sidebar .hr-sidebar-submenu{background:#f8fafc}
+.hr-sidebar .hr-sidebar-sub-link{color:#475467}
+.hr-sidebar .hr-sidebar-sub-link:hover{color:#4263eb}
+.hr-sidebar .hr-sidebar-sub-link.active{color:#4263eb;font-weight:700}
+.hr-sidebar .hr-pill-badge{background:#eef3ff;color:#4263eb}
+.hr-sidebar .hr-sidebar-avatar{background:#4263eb;color:#fff}
+.hr-sidebar .hr-sidebar-user-info strong{color:#17233b}
+.hr-sidebar .hr-sidebar-user-info span{color:#64748b}
+.hr-sidebar .hr-logout-btn{color:#64748b}
+.hr-sidebar .hr-logout-btn:hover{color:#4263eb}
+
+.hr-sidebar .hr-brand-text strong span{display:inline;font:inherit;text-transform:none;letter-spacing:inherit;color:#4263eb}
+
+/* =========================================================
+   COLLAPSIBLE SIDEBAR
+========================================================= */
+.hr-pin-btn{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:7px 10px;border:1px solid #e8edf3;border-radius:8px;background:#fff;color:#4263eb;font-size:12px;font-weight:600;cursor:pointer}
+.hr-pin-btn:hover{background:#eef3ff}
+@media (min-width:992px) and (hover:hover){
+  body{--sidebar-width:255px}
+  body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)){--sidebar-width:72px}
+  .hr-sidebar{overflow-x:hidden;white-space:nowrap;transition:width .25s ease}
+  .hr-main{transition:margin-left .25s ease,width .25s ease}
+  body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-brand-text,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-org-switcher-wrap,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-org-pill,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-pin-btn,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-section-title,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-nav-group-body,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-nav-chevron,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-chevron,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-submenu,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-pill-badge,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-user-info,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-footer form{display:none !important}
+  body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-link,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-nav-group>summary,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-link-main{font-size:0 !important;justify-content:center;gap:0}
+  body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-link-main>:not(i),body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-link>span:not(.hr-sidebar-link-main){display:none}
+  body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-link i,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-nav-group>summary>i:first-child{font-size:17px !important;margin:0}
+  body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-brand-row,body:not(.sidebar-pinned):not(:has(.hr-sidebar:hover)):not(:has(.hr-sidebar :focus-visible)) .hr-sidebar-user{justify-content:center}
+}
+@media (max-width:991.98px),(hover:none){.hr-pin-btn{display:none}}
+@media (prefers-reduced-motion:reduce){.hr-sidebar,.hr-main{transition:none}}
+
+/* NUMAHR LOGO */
+.hr-sidebar .hr-brand-mark{background:url("../img/numahr-mark.png") center/contain no-repeat !important;font-size:0 !important;box-shadow:none;border:0}
+.hr-sidebar .hr-brand-mark>*{display:none}

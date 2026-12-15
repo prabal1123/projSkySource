@@ -7,7 +7,7 @@
         <a href="{% url 'dashboard' %}" class="hr-brand-row">
             <div class="hr-brand-mark">NH</div>
             <div class="hr-brand-text">
-                <strong>NumaHr Pro</strong>
+                <strong>Numa<span>Hr</span> Pro</strong>
             </div>
         </a>
 
@@ -305,7 +305,7 @@
             gap: 10px;
             padding: 9px 11px;
             border-radius: 8px;
-            color: #cbd5e1;
+            color: #344054;
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
@@ -320,8 +320,8 @@
             font-size: 15px;
             text-align: center;
         }
-        .hr-nav-group > summary:hover { background: var(--sidebar-hover); color: #ffffff; }
-        .hr-nav-group > summary:hover > i:first-child { color: #ffffff; }
+        .hr-nav-group > summary:hover { background: var(--sidebar-hover); color: var(--primary); }
+        .hr-nav-group > summary:hover > i:first-child { color: var(--primary); }
         .hr-nav-group > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
         .hr-nav-chevron {
             margin-left: auto;
@@ -329,8 +329,9 @@
             font-size: 11px;
             transition: transform 0.2s ease;
         }
-        .hr-nav-group[open] > summary .hr-nav-chevron { transform: rotate(180deg); color: #ffffff; }
-        .hr-nav-group.has-active > summary { color: #ffffff; }
+        .hr-nav-group[open] > summary .hr-nav-chevron { transform: rotate(180deg); color: var(--primary); }
+        .hr-nav-group[open] > summary, .hr-nav-group.has-active > summary { background: #eef3ff; color: var(--primary); }
+        .hr-nav-group[open] > summary > i:first-child { color: var(--primary); }
         .hr-nav-group.has-active > summary > i:first-child { color: var(--primary); }
         .hr-nav-group-body {
             margin: 2px 0 6px 20px;
@@ -400,3 +401,5 @@
     </script>
 
 </aside>
+{% load static %}
+<script src="{% static 'js/sidebar_pin.js' %}"></script>
