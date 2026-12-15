@@ -1,0 +1,39 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Dashboard | NumaHr</title>
+<link rel="icon" href="{% static 'images/favicon.ico' %}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/hr_dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/demo.css' %}">
+</head>
+<body class="hr-authenticated">
+<div class="hr-app-shell">
+<aside class="hr-sidebar" id="hrSidebar">
+<div class="hr-sidebar-brand-group">
+<a href="/app/" class="hr-brand-row"><div class="hr-brand-mark">NH</div><div class="hr-brand-text"><strong>Numa<span>Hr</span> Pro</strong></div></a>
+<div class="hr-org-pill"><i class="bi bi-buildings hr-org-icon"></i><span style="color:#17233b;font-size:13px;font-weight:500">Demo Company</span></div>
+</div>
+<nav class="hr-sidebar-nav"><div class="hr-sidebar-section hr-sidebar-section-top"><a href="#" data-page="dashboard" class="hr-sidebar-link compact"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a><details class="hr-nav-group"><summary class="hr-nav-group-title"><i class="bi bi-folder2-open"></i><span>Projects</span><i class="bi bi-chevron-down hr-nav-chevron"></i></summary><div class="hr-nav-group-body"><a href="#" data-page="projects" class="hr-sidebar-link compact"><i class="bi bi-folder2-open"></i><span>Projects</span></a></div></details></div><div class="hr-sidebar-section"><div class="hr-sidebar-section-title">MY SPACE</div><details class="hr-nav-group"><summary class="hr-nav-group-title"><i class="bi bi-calendar-check"></i><span>Attendance &amp; Pay</span><i class="bi bi-chevron-down hr-nav-chevron"></i></summary><div class="hr-nav-group-body"><a href="#" data-page="punch" class="hr-sidebar-link compact"><i class="bi bi-calendar-check"></i><span>My Attendance</span></a></div></details><details class="hr-nav-group"><summary class="hr-nav-group-title"><i class="bi bi-calendar2-heart"></i><span>Leave &amp; Holidays</span><i class="bi bi-chevron-down hr-nav-chevron"></i></summary><div class="hr-nav-group-body"><a href="#" data-page="apply" class="hr-sidebar-link compact"><i class="bi bi-calendar-plus"></i><span>Apply Leave</span></a></div></details></div><div class="hr-sidebar-section"><div class="hr-sidebar-section-title">MANAGE</div><details class="hr-nav-group" open><summary class="hr-nav-group-title"><i class="bi bi-people"></i><span>People &amp; Payroll</span><i class="bi bi-chevron-down hr-nav-chevron"></i></summary><div class="hr-nav-group-body"><a href="#" data-page="employees" class="hr-sidebar-link compact"><i class="bi bi-people"></i><span>View Employees</span></a><a href="#" data-page="add" class="hr-sidebar-link compact"><i class="bi bi-person-plus"></i><span>Add Employee</span></a><a href="#" data-page="payroll" class="hr-sidebar-link compact"><i class="bi bi-cash-stack"></i><span>Payroll</span></a></div></details><details class="hr-nav-group"><summary class="hr-nav-group-title"><i class="bi bi-hourglass-split"></i><span>Leave &amp; Attendance</span><i class="bi bi-chevron-down hr-nav-chevron"></i></summary><div class="hr-nav-group-body"><a href="#" data-page="leaves" class="hr-sidebar-link compact"><i class="bi bi-hourglass-split"></i><span>Pending Leave Requests</span></a><a href="#" data-page="exceptions" class="hr-sidebar-link compact"><i class="bi bi-clock-history"></i><span>Attendance Exceptions</span></a><a href="#" data-page="balances" class="hr-sidebar-link compact"><i class="bi bi-pie-chart"></i><span>Leave Balances</span></a></div></details><details class="hr-nav-group"><summary class="hr-nav-group-title"><i class="bi bi-calendar3"></i><span>Holidays &amp; Schedules</span><i class="bi bi-chevron-down hr-nav-chevron"></i></summary><div class="hr-nav-group-body"><a href="#" data-page="holidays" class="hr-sidebar-link compact"><i class="bi bi-list-ul"></i><span>Holiday List</span></a><a href="#" data-page="schedules" class="hr-sidebar-link compact"><i class="bi bi-calendar-week"></i><span>Work Schedules</span></a></div></details><details class="hr-nav-group"><summary class="hr-nav-group-title"><i class="bi bi-file-earmark-check"></i><span>Documents &amp; Passes</span><i class="bi bi-chevron-down hr-nav-chevron"></i></summary><div class="hr-nav-group-body"><a href="#" data-page="documents" class="hr-sidebar-link compact"><i class="bi bi-file-earmark-check"></i><span>Document Review</span></a></div></details><details class="hr-nav-group"><summary class="hr-nav-group-title"><i class="bi bi-box-arrow-right"></i><span>Exit &amp; Offboarding</span><i class="bi bi-chevron-down hr-nav-chevron"></i></summary><div class="hr-nav-group-body"><a href="#" data-page="exits" class="hr-sidebar-link compact"><i class="bi bi-hourglass-split"></i><span>Pending Resignations</span></a></div></details></div></nav>
+<div class="hr-sidebar-footer">
+<div class="hr-sidebar-user"><div class="hr-sidebar-avatar">D</div><div class="hr-sidebar-user-info"><strong>Demo Admin</strong><span>demo</span></div></div>
+<a href="/app/" class="hr-logout-btn" title="Leave demo"><i class="bi bi-box-arrow-right"></i></a>
+</div>
+</aside>
+<div class="hr-sidebar-overlay" id="sidebarOverlay"></div>
+<button type="button" class="hr-mobile-toggle" id="sidebarToggle" aria-label="Toggle navigation" aria-controls="hrSidebar"><i class="bi bi-list"></i></button>
+<div class="hr-main">
+<div class="hr-org-banner"><span><strong>Demo with sample data.</strong> Nothing you do here is saved.</span><span><a href="/app/" class="btn btn-sm btn-light">Back to website</a> <a href="/app/#contact" class="btn btn-sm btn-primary">Contact us</a></span></div>
+<div class="hr-dashboard-shell" id="view"></div>
+</div>
+</div>
+<script src="{% static 'js/sidebar.js' %}"></script>
+<script src="{% static 'js/demo.js' %}"></script>
+<script src="{% static 'js/sidebar_pin.js' %}"></script>
+</body>
+</html>

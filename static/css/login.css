@@ -219,7 +219,7 @@ a {
     height: 480px;
     right: -230px;
     top: -170px;
-    border: 75px solid rgba(18, 85, 49, 0.05);
+    border: 75px solid rgba(66, 99, 235, 0.05);
 }
 
 .decoration-two {
@@ -227,7 +227,7 @@ a {
     height: 300px;
     left: -130px;
     bottom: -130px;
-    border: 55px solid rgba(18, 85, 49, 0.08);
+    border: 55px solid rgba(66, 99, 235, 0.08);
 }
 
 
@@ -353,7 +353,7 @@ a {
 .sky-auth-field input:focus {
     background: var(--nh-paper);
     border-color: var(--nh-primary);
-    box-shadow: 0 0 0 3px rgba(18, 85, 49, 0.16);
+    box-shadow: 0 0 0 3px rgba(66, 99, 235, 0.16);
 }
 
 .sky-auth-field input:-webkit-autofill,
@@ -412,7 +412,7 @@ a {
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 10px 25px rgba(18, 85, 49, 0.22);
+    box-shadow: 0 10px 25px rgba(66, 99, 235, 0.22);
     transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
 }
 
@@ -420,7 +420,7 @@ a {
 .sky-auth-link-btn:hover {
     transform: translateY(-2px);
     background: var(--nh-primary-hover);
-    box-shadow: 0 14px 30px rgba(18, 85, 49, 0.3);
+    box-shadow: 0 14px 30px rgba(66, 99, 235, 0.3);
 }
 
 .sky-auth-submit:active,
@@ -674,3 +674,6 @@ a {
         transition-duration: 0.01ms !important;
     }
 }
+/* NUMAHR LOGIN LOGO */
+.sky-login-logo-mark{width:44px !important;height:44px !important;flex-shrink:0;background:url("../img/numahr-mark.png") center/contain no-repeat !important;border:0 !important;box-shadow:none !important}
+.sky-login-logo-mark>span{display:none !important}

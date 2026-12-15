@@ -82,7 +82,7 @@
     outline: none;
     background: var(--nh-paper);
     border-color: var(--nh-primary);
-    box-shadow: 0 0 0 3px rgba(188, 70, 30, 0.14);
+    box-shadow: 0 0 0 3px rgba(66, 99, 235, 0.14);
 }
 
 .sky-help-text {
