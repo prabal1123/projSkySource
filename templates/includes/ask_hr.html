@@ -1,0 +1,43 @@
+{% if 'leave' in org_modules or 'holidays' in org_modules %}
+<article class="hr-card" id="askHr" style="margin-bottom: 20px;">
+    <div class="hr-card-header">
+        <div>
+            <span class="hr-section-label">ASK HR</span>
+            <h2>Quick answers</h2>
+        </div>
+    </div>
+    <div class="ask-hr-chips">
+        {% if 'leave' in org_modules %}
+        <button type="button" data-url="{% url 'askHr' 'leave_balance' %}">What is my leave balance?</button>
+        <button type="button" data-url="{% url 'askHr' 'leave_status' %}">What is the status of my leave?</button>
+        {% endif %}
+        {% if 'holidays' in org_modules %}
+        <button type="button" data-url="{% url 'askHr' 'next_holiday' %}">When is the next holiday?</button>
+        {% endif %}
+    </div>
+    <p class="ask-hr-answer" aria-live="polite"></p>
+</article>
+<style>
+    .ask-hr-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ask-hr-chips button { border: 1px solid #4263eb; background: transparent; color: #4263eb; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+    .ask-hr-chips button:hover { background: #eef3ff; }
+    .ask-hr-answer { white-space: pre-line; margin: 12px 0 0; }
+</style>
+<script>
+(function () {
+    var box = document.getElementById("askHr");
+    var out = box.querySelector(".ask-hr-answer");
+    var latest = 0;
+    box.querySelectorAll("button[data-url]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var mine = ++latest;
+            out.textContent = "Checking...";
+            fetch(btn.dataset.url, { credentials: "same-origin" })
+                .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+                .then(function (d) { if (mine === latest) out.textContent = d.answer; })
+                .catch(function () { if (mine === latest) out.textContent = "Could not get the answer. Please try again."; });
+        });
+    });
+})();
+</script>
+{% endif %}

@@ -1,5 +1,10 @@
 """Read-only answers for Ask HR. Everything is scoped to the logged-in employee."""
+from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
 from django.utils import timezone
+from django.views.decorators.http import require_GET
+
+from app_organizations.entitlements import org_modules
 
 from .models import Holiday, LeaveBalance, LeaveRequest, empProfile
 
@@ -54,4 +59,13 @@ def answer(user, key):
         return "No employee profile is linked to your account."
     if key not in PROMPTS:
         return "Sorry, I cannot answer that yet."
+    module = "holidays" if key == "next_holiday" else "leave"
+    if module not in org_modules(emp.organization):
+        return "This feature is not enabled for your organisation."
     return PROMPTS[key][1](emp)
+
+
+@login_required
+@require_GET
+def ask_view(request, key):
+    return JsonResponse({"answer": answer(request.user, key)})

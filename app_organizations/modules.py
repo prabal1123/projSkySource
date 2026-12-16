@@ -83,7 +83,7 @@ MODULES = {
 # URL names that are always available. The coverage test fails if a URL is
 # in neither this set nor a module, so a new page cannot be forgotten.
 CORE_URL_NAMES = {
-    "dashboard", "employeeList", "employeeListPdf", "myProfile", "editProfile",
+    "dashboard", "askHr", "employeeList", "employeeListPdf", "myProfile", "editProfile",
     "register", "verificationStats", "verificationQuickUpdate",
     "create_organization", "switch_organization",
     "home", "product_demo", "demo_request", "login", "logout", "verify_otp", "contact_us",
