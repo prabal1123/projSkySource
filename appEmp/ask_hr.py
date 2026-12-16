@@ -1,5 +1,6 @@
 """Read-only answers for Ask HR. Everything is scoped to the logged-in employee."""
 import re
+from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
@@ -80,20 +81,37 @@ def _single(times):
     return (times[-1] - times[0]).total_seconds() < 60
 
 
+SHIFT_WINDOW = timedelta(hours=14)
+
+
+def _sessions(emp, start, end):
+    """Group punches into shifts, so a night shift is not split by date."""
+    days = _day_times(emp, start - timedelta(days=7), end)
+    sessions = []
+    for t in sorted(t for times in days.values() for t in times):
+        if sessions and t - sessions[-1][0] <= SHIFT_WINDOW:
+            sessions[-1].append(t)
+        else:
+            sessions.append([t])
+    return [x for x in sessions if x[0].date() >= start]
+
+
 def today_punch(emp):
-    today = timezone.localdate()
-    times = _day_times(emp, today, today).get(today)
-    if not times:
+    now = timezone.localtime()
+    sessions = _sessions(emp, now.date() - timedelta(days=1), now.date())
+    last = sessions[-1] if sessions else None
+    if not last or (last[-1].date() < now.date() and now - last[0] > SHIFT_WINDOW):
         return "No punch is recorded for you today."
-    if _single(times):
-        return f"First punch: {times[0]:%H:%M}. No punch out yet."
-    return f"First punch: {times[0]:%H:%M}\nLast punch: {times[-1]:%H:%M}"
+    if _single(last):
+        return f"First punch: {last[0]:%d %b %H:%M}. No punch out yet."
+    return f"First punch: {last[0]:%d %b %H:%M}\nLast punch: {last[-1]:%d %b %H:%M}"
 
 
 def month_attendance(emp):
     today = timezone.localdate()
     start = today.replace(day=1)
-    lines = [f"Days with a punch this month: {len(_day_times(emp, start, today))}"]
+    worked = {x[0].date() for x in _sessions(emp, start, today)}
+    lines = [f"Days with a punch this month: {len(worked)}"]
     records = list(Attendance.objects.filter(employee=emp, date__range=(start, today)))
     for code, label in ATTENDANCE_STATUS_CHOICES:
         n = sum(1 for r in records if r.status == code)
@@ -103,11 +121,11 @@ def month_attendance(emp):
 
 
 def missing_punch(emp):
-    today = timezone.localdate()
-    days = _day_times(emp, today.replace(day=1), today)
-    missing = [d for d in sorted(days) if d < today and _single(days[d])]
+    now = timezone.localtime()
+    sessions = _sessions(emp, now.date().replace(day=1), now.date())
+    missing = [x[0] for x in sessions if _single(x) and now - x[0] > SHIFT_WINDOW]
     if not missing:
-        return "No day with only one punch this month."
+        return "No shift with only one punch this month."
     return "Only one punch on: " + ", ".join(f"{d:%d %b}" for d in missing)
 
 
