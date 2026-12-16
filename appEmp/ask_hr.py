@@ -1,13 +1,17 @@
 """Read-only answers for Ask HR. Everything is scoped to the logged-in employee."""
+import re
+
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
+from django.shortcuts import render
 from django.utils import timezone
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_http_methods
 
 from app_organizations.entitlements import org_modules
 
 from app_biometric.models import BiometricIdentity, PunchLog
 
+from .forms import LeaveRequestForm
 from .models import (
     ATTENDANCE_STATUS_CHOICES, Attendance, Holiday, LeaveBalance, LeaveRequest,
     empProfile,
@@ -135,3 +139,65 @@ def answer(user, key):
 @require_GET
 def ask_view(request, key):
     return JsonResponse({"answer": answer(request.user, key)})
+
+
+LEAVE = r"(leave|chh?utt?i)"
+STATUS = r"(status|approv|pending|reject)"
+BALANCE = r"(balance|left|remaining|bach|kitn)"
+PATTERNS = {
+    "leave_balance": rf"{LEAVE}.*{BALANCE}|{BALANCE}.*{LEAVE}",
+    "leave_status": rf"{LEAVE}.*{STATUS}|{STATUS}.*{LEAVE}",
+    "next_holiday": r"holiday",
+    "missing_punch": r"miss\w*.*punch|punch.*(miss|bhool)",
+    "today_punch": r"punch|check.?(in|out)",
+    "month_attendance": r"attendance|present|absent|\blate\b|hajri",
+}
+
+
+def match_keys(text):
+    text = text.lower()
+    keys = [k for k, p in PATTERNS.items() if re.search(p, text, re.S)]
+    if "missing_punch" in keys and "today_punch" in keys:
+        keys.remove("today_punch")
+    if not keys and re.search(LEAVE, text):
+        keys = ["leave_balance", "leave_status"]
+    return keys
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def chat_view(request):
+    if request.method == "GET":
+        emp = empProfile.objects.filter(user=request.user).select_related("organization").first()
+        form = None
+        if emp and "leave" in org_modules(emp.organization):
+            form = LeaveRequestForm(employee=emp, auto_id="ahr_%s")
+        return render(request, "appEmp/ask_hr_chat.html", {"leave_form": form})
+    keys = match_keys(request.POST.get("message", "")[:4000])
+    replies = [f"{PROMPTS[k][0]}\n{answer(request.user, k)}" for k in keys]
+    if not replies:
+        replies = ["I can answer about leave, holidays, punches and attendance."]
+    return JsonResponse({"answer": "\n\n".join(replies)})
+
+
+@login_required
+@require_http_methods(["POST"])
+def apply_leave_chat_view(request):
+    emp = empProfile.objects.filter(user=request.user).select_related("organization").first()
+    if emp is None or "leave" not in org_modules(emp.organization):
+        return JsonResponse({"ok": False, "answer": "Leave is not available for your account."})
+    form = LeaveRequestForm(request.POST, employee=emp)
+    if not form.is_valid():
+        errors = [f"{form.fields[n].label + ': ' if n in form.fields else ''}{e}"
+                  for n, errs in form.errors.items() for e in errs]
+        return JsonResponse({"ok": False, "answer": "\n".join(errors)})
+    leave = form.save(commit=False)
+    leave.employee = emp
+    leave.status = "PENDING"
+    days = float(leave.calculate_number_of_days())
+    summary = (f"{leave.leave_type.name}, {leave.start_date:%d %b %Y} to "
+               f"{leave.end_date:%d %b %Y} ({days:g} day(s))")
+    if request.POST.get("confirm") != "1":
+        return JsonResponse({"ok": True, "answer": f"{summary}\nPress Confirm to submit."})
+    leave.save()
+    return JsonResponse({"ok": True, "done": True, "answer": f"Submitted: {summary}\nStatus: Pending"})
