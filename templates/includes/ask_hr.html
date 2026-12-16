@@ -1,4 +1,4 @@
-{% if 'leave' in org_modules or 'holidays' in org_modules %}
+{% if 'leave' in org_modules or 'holidays' in org_modules or 'attendance' in org_modules %}
 <article class="hr-card" id="askHr" style="margin-bottom: 20px;">
     <div class="hr-card-header">
         <div>
@@ -13,6 +13,11 @@
         {% endif %}
         {% if 'holidays' in org_modules %}
         <button type="button" data-url="{% url 'askHr' 'next_holiday' %}">When is the next holiday?</button>
+        {% endif %}
+        {% if 'attendance' in org_modules %}
+        <button type="button" data-url="{% url 'askHr' 'today_punch' %}">What are my punch times today?</button>
+        <button type="button" data-url="{% url 'askHr' 'month_attendance' %}">How is my attendance this month?</button>
+        <button type="button" data-url="{% url 'askHr' 'missing_punch' %}">Do I have a missing punch?</button>
         {% endif %}
     </div>
     <p class="ask-hr-answer" aria-live="polite"></p>
