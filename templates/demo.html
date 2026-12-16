@@ -29,10 +29,12 @@
 <button type="button" class="hr-mobile-toggle" id="sidebarToggle" aria-label="Toggle navigation" aria-controls="hrSidebar"><i class="bi bi-list"></i></button>
 <div class="hr-main">
 <div class="hr-org-banner"><span><strong>Demo with sample data.</strong> Nothing you do here is saved.</span><span><a href="/app/" class="btn btn-sm btn-light">Back to website</a> <a href="/app/#contact" class="btn btn-sm btn-primary">Contact us</a></span></div>
-<div class="hr-dashboard-shell" id="view"></div>
+<main class="hr-content"><div class="hr-dashboard-shell" id="view"></div></main>
 </div>
 </div>
 <script src="{% static 'js/sidebar.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/dashboard_charts.js' %}"></script>
 <script src="{% static 'js/demo.js' %}"></script>
 <script src="{% static 'js/sidebar_pin.js' %}"></script>
 </body>
