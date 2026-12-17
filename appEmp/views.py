@@ -1829,6 +1829,11 @@ def dashboard_view(request):
     )
 
     from app_organizations.entitlements import modules_for_request
+    if is_admin_view and "payroll" in modules_for_request(request):
+        from appEmp.payroll_views import _can_manage_payroll
+        if _can_manage_payroll(request.user):
+            from appEmp.dashboard_stats import payroll_overview
+            context["payroll_overview"] = payroll_overview(request.current_org, today)
     if is_admin_view and "projects" in modules_for_request(request):
         from appEmp.dashboard_stats import project_overview
         context['admin_projects'] = project_overview(
