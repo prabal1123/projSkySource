@@ -68,6 +68,8 @@
     })();
     </script>
 
+    {% include "includes/ask_hr.html" %}
+
     <!-- TOP METRICS -->
 
     <section class="hr-metric-grid">
@@ -176,6 +178,34 @@
     {{ attendance_summary|json_script:"hr-today-data" }}
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="{% static 'js/dashboard_charts.js' %}"></script>
+    {% endif %}
+
+    {% if payroll_overview %}
+    <section class="hr-card hr-payroll-card">
+        <div class="hr-card-header">
+            <div>
+                <span class="hr-section-label">PAYROLL</span>
+                <h2>{{ payroll_overview.label }} payroll</h2>
+            </div>
+            <a href="{{ payroll_overview.url }}" class="hr-text-link">Open payroll &rarr;</a>
+        </div>
+        <div class="hr-payroll-body">
+            <div class="hr-payroll-bars">
+                {% for r in payroll_overview.rows %}
+                <div class="hr-payroll-row">
+                    <div class="hr-payroll-row-top"><span>{{ r.label }}</span><strong>{{ r.value }} of {{ r.base }}</strong></div>
+                    <div class="hr-payroll-track"><div class="hr-payroll-fill" style="width:{{ r.percent }}%"></div></div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="hr-payroll-total">
+                <span>{% if payroll_overview.all_locked %}Net payout (locked){% else %}Net payout in saved drafts{% endif %}</span>
+                <strong>{{ payroll_overview.net_display }}</strong>
+                {% if payroll_overview.calculated_at %}<small>Last calculated {{ payroll_overview.calculated_at|date:"j M, g:i a" }}{% if not payroll_overview.all_locked %} &middot; Open payroll for live figures{% endif %}</small>{% endif %}
+                {% if payroll_overview.empty %}<small>No payroll calculated yet</small>{% endif %}
+            </div>
+        </div>
+    </section>
     {% endif %}
 
     <section class="hr-main-grid">
@@ -746,6 +776,8 @@
 
     </section>
 
+
+    {% include "includes/ask_hr.html" %}
 
     <!-- EMPLOYEE MAIN GRID -->
 

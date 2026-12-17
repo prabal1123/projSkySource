@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Ask HR | NumaHr{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/hr_dashboard.css' %}">
+<style>
+    .ask { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; height: calc(100vh - 160px); height: calc(100dvh - 160px); min-height: 420px; background: #fff; border: 1px solid #e3e8f4; border-radius: 18px; box-shadow: 0 12px 32px rgba(31, 41, 55, .08); overflow: hidden; }
+    .ask * { box-sizing: border-box; }
+    .ask-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: linear-gradient(120deg, #4263eb, #3451d1); color: #fff; }
+    .ask-logo { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; font-weight: 700; }
+    .ask-head h2 { margin: 0; font-size: 1.05rem; color: #fff; }
+    .ask-head p { margin: 0; font-size: .8rem; opacity: .85; }
+    #chatLog { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 18px; background: #f7f9ff; }
+    .msg { max-width: 78%; align-self: flex-start; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: #fff; border: 1px solid #e3e8f4; color: #1f2937; white-space: pre-wrap; overflow-wrap: anywhere; animation: rise .28s ease-out both; }
+    .msg.me { align-self: flex-end; border-radius: 16px 16px 4px 16px; background: #4263eb; border-color: #4263eb; color: #fff; }
+    .dots span { display: inline-block; width: 7px; height: 7px; margin: 0 2px; border-radius: 50%; background: #4263eb; animation: blink 1s infinite ease-in-out; }
+    .dots span:nth-child(2) { animation-delay: .15s; }
+    .dots span:nth-child(3) { animation-delay: .3s; }
+    .ask-chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px; border-top: 1px solid #e3e8f4; scrollbar-width: none; flex-shrink: 0; }
+    .ask-chips button { flex: 0 0 auto; border: 1px solid #c9d4fb; background: #fff; color: #3451d1; border-radius: 999px; padding: 7px 14px; font-size: .85rem; transition: transform .15s, background .15s; }
+    .ask-chips button:hover { background: #eef3ff; transform: translateY(-2px); }
+    #chatForm { display: flex; align-items: flex-end; gap: 8px; padding: 0 14px 14px; }
+    #chatInput { flex: 1; min-width: 0; resize: none; max-height: 120px; border: 1px solid #d0d7e6; border-radius: 14px; padding: 11px 14px; font: inherit; font-size: 16px; }
+    #chatInput:focus { outline: none; border-color: #4263eb; box-shadow: 0 0 0 3px rgba(66,99,235,.18); }
+    .ask-send { width: 46px; height: 46px; flex: 0 0 46px; border: 0; border-radius: 50%; background: #4263eb; color: #fff; font-size: 1.2rem; transition: transform .15s; }
+    .ask-send:hover { transform: scale(1.07); }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @keyframes blink { 0%, 80%, 100% { opacity: .25; transform: none; } 40% { opacity: 1; transform: translateY(-3px); } }
+    @media (max-width: 600px) {
+        .ask { height: calc(100vh - 120px); height: calc(100dvh - 120px); border-radius: 14px; }
+        #chatLog { padding: 12px; }
+        .msg { max-width: 90%; }
+    }
+    @media (prefers-reduced-motion: reduce) { .ask * { animation: none !important; transition: none !important; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="hr-dashboard-shell">
+    <section class="ask">
+        <header class="ask-head">
+            <div class="ask-logo">HR</div>
+            <div><h2>Ask HR</h2><p>Quick answers from your own records</p></div>
+        </header>
+        <div id="chatLog" aria-live="polite">
+            <div class="msg">Hi {{ user.first_name|default:user.username }} 👋 Tap a question below, or type or paste your message.</div>
+        </div>
+        <div class="ask-chips">
+            {% for chip in more_chips %}<button type="button">{{ chip }}</button>{% endfor %}
+            {% if leave_form %}<button type="button">Cancel a pending leave</button>{% endif %}
+            {% if leave_form %}<button type="button">Apply for leave</button>{% endif %}
+            {% if 'leave' in org_modules %}
+            <button type="button">What is my leave balance?</button>
+            <button type="button">What is the status of my leave?</button>
+            {% endif %}
+            {% if 'holidays' in org_modules %}<button type="button">When is the next holiday?</button>{% endif %}
+            {% if 'attendance' in org_modules %}
+            <button type="button">What are my punch times today?</button>
+            <button type="button">How is my attendance this month?</button>
+            <button type="button">Do I have a missing punch?</button>
+            {% endif %}
+        </div>
+        {% if leave_form %}{% include "includes/ask_hr_leave.html" %}{% endif %}
+        {% if leave_form %}{% include "includes/ask_hr_cancel.html" %}{% endif %}
+        <form id="chatForm" method="post">
+            {% csrf_token %}
+            <textarea id="chatInput" name="message" rows="1" maxlength="4000" placeholder="Type or paste here" aria-label="Your message" required></textarea>
+            <button type="submit" class="ask-send" aria-label="Send">&#10148;</button>
+        </form>
+    </section>
+</div>
+<script>
+(function () {
+    var form = document.getElementById("chatForm");
+    var input = document.getElementById("chatInput");
+    var log = document.getElementById("chatLog");
+    function scrollDown() { log.scrollTop = log.scrollHeight; }
+    function add(text, mine) {
+        var div = document.createElement("div");
+        div.className = mine ? "msg me" : "msg";
+        div.textContent = text;
+        log.appendChild(div);
+        scrollDown();
+        return div;
+    }
+    function grow() {
+        input.style.height = "auto";
+        input.style.height = input.scrollHeight + 2 + "px";
+    }
+    form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!input.value.trim()) return;
+        var data = new FormData(form);
+        add(input.value, true);
+        input.value = "";
+        grow();
+        var reply = add("", false);
+        reply.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
+        function show(text) { reply.textContent = text; scrollDown(); }
+        fetch(window.location.href, { method: "POST", body: data, credentials: "same-origin" })
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(function (d) { show(d.answer); })
+            .catch(function () { show("Could not get the answer. Please try again."); });
+    });
+    document.querySelectorAll(".ask-chips button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            input.value = btn.textContent;
+            form.requestSubmit();
+        });
+    });
+    input.addEventListener("input", grow);
+    input.addEventListener("keydown", function (e) {
+        var touch = window.matchMedia("(pointer: coarse)").matches;
+        if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !touch) { e.preventDefault(); form.requestSubmit(); }
+    });
+})();
+</script>
+{% endblock %}
