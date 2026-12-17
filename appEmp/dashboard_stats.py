@@ -87,3 +87,62 @@ def bcas_overview(org, today):
         "police_pending": police_pending,
         "expiring": expiring[:5],
     }
+
+
+def _inr(value):
+    n = int(round(value))
+    s = str(abs(n))
+    if len(s) > 3:
+        head, tail = s[:-3], s[-3:]
+        parts = []
+        while len(head) > 2:
+            parts.insert(0, head[-2:])
+            head = head[:-2]
+        if head:
+            parts.insert(0, head)
+        s = ",".join(parts + [tail])
+    return ("-" if n < 0 else "") + "\u20b9" + s
+
+
+def payroll_overview(org, today):
+    import calendar
+    from django.urls import reverse
+    from appEmp.models import PayrollRecord, empProfile
+    from django.db.models import Max
+
+    def records(y, m):
+        return PayrollRecord.objects.filter(organization=org, year=y, month=m)
+
+    year, month = today.year, today.month
+    if not records(year, month).exists():
+        py, pm = (year - 1, 12) if month == 1 else (year, month - 1)
+        if records(py, pm).exists():
+            year, month = py, pm
+
+    qs = records(year, month)
+    active = empProfile.objects.filter(organization=org, is_active=True).count()
+    processed = qs.count()
+    locked = qs.filter(is_locked=True).count()
+    paid = qs.filter(payment_date__isnull=False).count()
+    from decimal import Decimal
+    net = Decimal(0)
+    for value in qs.values_list("net_pay", flat=True):
+        try:
+            net += Decimal(str(value))
+        except Exception:
+            pass
+    base = max(active, processed, 1)
+    calculated_at = qs.aggregate(m=Max("updated_at"))["m"]
+
+    def row(label, value):
+        return {"label": label, "value": value, "base": base, "percent": round(value * 100 / base)}
+
+    return {
+        "label": calendar.month_name[month] + " " + str(year),
+        "url": reverse("payrollCycle", args=[year, month]),
+        "rows": [row("Calculated", processed), row("Locked", locked), row("Paid", paid)],
+        "net_display": _inr(net),
+        "empty": processed == 0,
+        "calculated_at": calculated_at,
+        "all_locked": processed > 0 and locked == processed,
+    }
