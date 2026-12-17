@@ -10,7 +10,36 @@
   var documents = [{who: 7, text: 'PAN card', status: 'Pending'}, {who: 4, text: 'Address proof', status: 'Pending'}];
   var exits = [{who: 1, text: 'Resignation, 30 days notice', status: 'Pending'}];
   var projects = [['Website revamp', 4, 7, 1], ['Payroll rollout', 3, 4, 0], ['Client onboarding', 2, 5, 2]];
-  var page = 'dashboard', paid = false, slip = null;
+  var page = 'dashboard', paid = false, slip = null, showAll = false;
+  var done = [6, 3, 4];
+  function svg(d) { return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+  var users = '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>';
+  var cal = '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>';
+  var bell = '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>';
+  var clock = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
+  var file = '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>';
+  var out = '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>';
+  function ico(color, d) { return '<span class="hr-metric-icon ic-' + color + '">' + svg(d) + '</span>'; }
+  function json(id, data) { return '<script type="application/json" id="' + id + '">' + JSON.stringify(data) + '</scr' + 'ipt>'; }
+  function greeting() { var h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
+  function chartCard(label, title, id) { return '<article class="hr-card"><div class="hr-card-header"><div><span class="hr-section-label">' + label + '</span><h2>' + title + '</h2></div></div><div class="hr-chart-box"><canvas id="' + id + '"></canvas></div></article>'; }
+  function charts() {
+    var trend = [[6, 2], [7, 1], [5, 3], [6, 2], [7, 1], [6, 2]].map(function (v) { return {present: v[0], absent: v[1]}; });
+    trend.push({present: count('Present'), absent: count('Absent')});
+    trend.forEach(function (t, i) { var d = new Date(now); d.setDate(d.getDate() - (6 - i)); t.label = day(d, {day: 'numeric', month: 'short'}); });
+    return '<section class="hr-chart-row">' + chartCard('LAST 7 DAYS', 'Attendance trend', 'chartTrend') + chartCard('TODAY', 'Attendance today', 'chartToday') + '</section>' +
+      json('hr-trend-data', trend) + json('hr-today-data', {present: count('Present'), absent: count('Absent'), leave: count('Leave'), not_marked: 0});
+  }
+  function projectChart() {
+    return '<div class="hr-projects-chart-box" id="chartProjectsBox"><canvas id="chartProjects"></canvas></div>' +
+      json('hr-projects-data', projects.map(function (p, i) { return {name: p[0], open: p[2], done: done[i], overdue: p[3]}; }));
+  }
+  function actions(rows) {
+    var zero = rows.filter(function (r) { return !r[4]; }).length;
+    return '<div class="hr-action-list' + (zero === rows.length ? ' all-clear' : '') + (showAll ? ' show-all' : '') + '"><div class="hr-action-clear">All caught up. Nothing needs your attention.</div>' +
+      rows.map(function (r) { return '<a href="#" data-page="' + r[3] + '" class="hr-action-row ' + (r[4] ? 'has-items' : 'is-zero') + '"><span class="action-row-icon">' + svg(r[0]) + '</span><div><strong>' + r[1] + '</strong><span>' + r[2] + '</span></div><b>' + r[4] + '</b></a>'; }).join('') +
+      (zero ? '<button type="button" class="hr-action-toggle" data-act="more">' + (showAll ? 'Show less' : 'Show ' + zero + ' more') + '</button>' : '') + '</div>';
+  }
   var view = document.getElementById('view');
   var now = new Date();
 
@@ -35,7 +64,7 @@
     return '<section class="hr-welcome"><div><span class="hr-kicker">' + kicker + '</span><h1>' + title + '</h1><p>' + text + '</p></div><div class="hr-header-side"><span class="hr-live-pill"><span></span> Demo</span><div class="hr-date">' + day(now, {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'}) + '</div></div></section>';
   }
   function go(to, text) { return '<a href="#" class="hr-text-link" data-page="' + to + '">' + text + ' →</a>'; }
-  function metric(label, value, note, cls) { return '<div class="hr-metric-card ' + (cls || '') + '"><div class="hr-metric-top"><span class="hr-metric-label">' + label + '</span></div><strong class="hr-metric-value">' + value + '</strong><span class="hr-metric-note">' + note + '</span></div>'; }
+  function metric(label, value, note, cls, icon, bar) { return '<div class="hr-metric-card ' + (cls || '') + '"><div class="hr-metric-top"><span class="hr-metric-label">' + label + '</span>' + (icon || '') + '</div><strong class="hr-metric-value">' + value + '</strong><span class="hr-metric-note">' + note + '</span>' + (bar === undefined ? '' : '<div class="hr-metric-bar"><span style="width: ' + bar + '%"></span></div>') + '</div>'; }
   function holidays() {
     var list = [[1, 14, 'Makar Sankranti', 1], [1, 26, 'Republic Day'], [5, 1, 'Labour Day'], [8, 15, 'Independence Day'], [10, 2, 'Gandhi Jayanti'], [12, 25, 'Christmas']];
     var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -62,23 +91,22 @@
 
   var pages = {
     dashboard: function () {
-      var rows = [['L', 'Leave Requests', 'Awaiting approval', 'leaves', open(leaves)], ['A', 'Attendance Exceptions', 'Correction requests', 'exceptions', open(exceptions)],
-        ['D', 'Document Review', 'Awaiting verification', 'documents', open(documents)], ['X', 'Resignations', 'Awaiting HR action', 'exits', open(exits)]];
+      var rows = [[cal, 'Leave Requests', 'Awaiting approval', 'leaves', open(leaves)], [clock, 'Attendance Exceptions', 'Correction requests', 'exceptions', open(exceptions)],
+        [file, 'Document Review', 'Awaiting verification', 'documents', open(documents)], [out, 'Resignations', 'Awaiting HR action', 'exits', open(exits)]];
       var onLeave = count('Leave');
-      return welcome('NumaHr / HR CONTROL CENTER', 'Good day, <strong>Demo Admin</strong>', 'Here’s what is happening across your workforce and what needs attention today.') +
-        '<section class="hr-metric-grid">' + metric('Total Employees', people.length, people.length + ' active employees') +
-        metric('Present Today', count('Present'), Math.round(count('Present') / people.length * 100) + '% attendance', 'metric-green') +
-        metric('Absent Today', count('Absent'), 'Attendance marked absent', 'metric-coral') +
-        metric('On Leave', onLeave, 'Approved leave today') +
-        metric('Pending Actions', pending(), 'Items waiting for review', 'metric-pending' + (pending() ? ' has-items' : '')) + '</section>' +
+      return welcome('NumaHr / HR CONTROL CENTER', greeting() + ', <strong>Demo Admin</strong>', 'Here’s what is happening across your workforce and what needs attention today.') +
+        '<section class="hr-metric-grid">' + metric('Total Employees', people.length, people.length + ' active employees', '', ico('blue', users)) +
+        metric('Present Today', count('Present'), Math.round(count('Present') / people.length * 100) + '% attendance', 'metric-green', ico('green', users + '<polyline points="16 11 18 13 22 9"/>'), Math.round(count('Present') / people.length * 100)) +
+        metric('Absent Today', count('Absent'), 'Attendance marked absent', 'metric-coral', ico('red', users + '<path d="M17 8l5 5M22 8l-5 5"/>')) +
+        metric('On Leave', onLeave, 'Approved leave today', '', ico('violet', cal)) +
+        metric('Pending Actions', pending(), 'Items waiting for review', 'metric-pending' + (pending() ? ' has-items' : ''), ico('amber', bell)) + '</section>' + charts() +
         '<section class="hr-main-grid"><div class="hr-row-split"><div class="hr-attendance-col">' +
-        card('PROJECTS', 'Projects overview', projectTable(), go('projects', 'All projects')) +
+        card('PROJECTS', 'Projects overview', projectChart() + projectTable(), go('projects', 'All projects')) +
         card('CALENDAR', 'Upcoming holidays', '<div class="hr-holiday-list">' + holidays().slice(0, 3).map(function (h) {
           return '<div class="hr-holiday-row"><div class="holiday-date-box"><strong>' + h.date.getDate() + '</strong><span>' + day(h.date, {month: 'short'}) + '</span></div><div><strong>' + h.name + '</strong><span>' + day(h.date, {weekday: 'long'}) + '</span></div>' + holidayType(h) + '</div>';
         }).join('') + '</div>', go('holidays', 'Calendar')) +
-        '</div><article class="hr-card hr-actions-panel"><div class="hr-card-header"><div><span class="hr-section-label">ACTION REQUIRED</span><h2>Pending HR work</h2></div><span class="hr-action-total">' + pending() + '</span></div><div class="hr-action-list">' +
-        rows.map(function (r) { return '<a href="#" data-page="' + r[3] + '" class="hr-action-row"><span class="action-row-icon">' + r[0] + '</span><div><strong>' + r[1] + '</strong><span>' + r[2] + '</span></div><b>' + r[4] + '</b></a>'; }).join('') +
-        '</div></article></div>' +
+        '</div><article class="hr-card hr-actions-panel"><div class="hr-card-header"><div><span class="hr-section-label">ACTION REQUIRED</span><h2>Pending HR work</h2></div><span class="hr-action-total">' + pending() + '</span></div>' + actions(rows) +
+        '</article></div>' +
         card('ATTENDANCE HISTORY', 'Attendance records', attendanceTable(), '<span class="hr-record-count">' + people.length + ' records</span>') +
         card('LEAVE', 'Leave overview', '<div class="hr-leave-highlight"><strong>' + onLeave + '</strong><span>employees on approved leave today</span></div>', go('leaves', 'View requests')) + '</section>';
     },
@@ -133,6 +161,7 @@
 
   function render() {
     view.innerHTML = pages[page]();
+    if (window.drawDashboardCharts) window.drawDashboardCharts();
     document.querySelectorAll('.hr-sidebar-link').forEach(function (a) { a.classList.toggle('active', a.dataset.page === page); });
   }
 
@@ -147,7 +176,9 @@
       if (window.innerWidth < 992) document.getElementById('sidebarOverlay').click();
       return;
     }
-    if (act === 'punch') {
+    if (act === 'more') {
+      showAll = !showAll;
+    } else if (act === 'punch') {
       var me = people[0];
       if (!me.in) { me.in = time(); me.status = 'Present'; } else me.out = time();
     } else if (act === 'apply') {
