@@ -1,0 +1,67 @@
+<form id="leaveBox" method="post" action="{% url 'askHrApplyLeave' %}" hidden>
+    {% csrf_token %}
+    {% for field in leave_form %}<label>{{ field.label }}{{ field }}</label>{% endfor %}
+    <p class="leave-note" aria-live="polite"></p>
+    <div>
+        <button type="submit">Review</button>
+        <button type="button" class="leave-cancel">Cancel</button>
+    </div>
+</form>
+<style>
+    #leaveBox { max-height: 50%; overflow-y: auto; flex-shrink: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; padding: 14px; border-top: 1px solid #e3e8f4; animation: rise .28s ease-out both; }
+    #leaveBox[hidden] { display: none; }
+    #leaveBox label { font-size: .8rem; color: #4b5563; }
+    #leaveBox .form-control { width: 100%; font-size: 16px; }
+    #leaveBox textarea { height: 60px; }
+    #leaveBox p, #leaveBox div { grid-column: 1 / -1; margin: 0; white-space: pre-line; }
+    #leaveBox button { border: 1px solid #4263eb; border-radius: 999px; padding: 8px 18px; background: #4263eb; color: #fff; }
+    #leaveBox .leave-cancel { background: #fff; color: #4263eb; }
+</style>
+<script>
+(function () {
+    var box = document.getElementById("leaveBox");
+    var note = box.querySelector(".leave-note");
+    var send = box.querySelector("button[type=submit]");
+    var ready = false;
+    function reset() { ready = false; send.textContent = "Review"; note.textContent = ""; }
+    function say(text, mine) {
+        var log = document.getElementById("chatLog");
+        var div = document.createElement("div");
+        div.className = mine ? "msg me" : "msg";
+        div.textContent = text;
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+    }
+    box.addEventListener("input", reset);
+    box.querySelector(".leave-cancel").addEventListener("click", function () { box.reset(); reset(); box.hidden = true; });
+    box.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var data = new FormData(box);
+        if (ready) data.append("confirm", "1");
+        send.disabled = true;
+        fetch(box.action, { method: "POST", body: data, credentials: "same-origin" })
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(function (d) {
+                if (d.done) { say(d.answer); box.reset(); reset(); box.hidden = true; return; }
+                note.textContent = d.answer;
+                ready = d.ok;
+                send.textContent = ready ? "Confirm" : "Review";
+            })
+            .catch(function () { note.textContent = "Something went wrong. Check My Leave Requests before trying again."; })
+            .finally(function () { send.disabled = false; });
+    });
+    document.addEventListener("submit", function (e) {
+        if (e.target.id !== "chatForm") return;
+        var input = document.getElementById("chatInput");
+        var t = input.value.toLowerCase();
+        var wants = /(apply|chahiye|leni|lena).*(leave|chh?utt?i)|(leave|chh?utt?i).*(apply|chahiye|leni|lena)/.test(t);
+        if (!wants || /status|approv|balance/.test(t)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        say(input.value, true);
+        say("Fill the form below, then press Review.");
+        input.value = "";
+        box.hidden = false;
+    }, true);
+})();
+</script>

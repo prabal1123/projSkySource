@@ -1,0 +1,48 @@
+<script>
+(function () {
+    var url = "{% url 'askHrCancelLeave' %}";
+    function say(text, mine) {
+        var log = document.getElementById("chatLog");
+        var div = document.createElement("div");
+        div.className = mine ? "msg me" : "msg";
+        div.textContent = text;
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+        return div;
+    }
+    function call(options) {
+        options.credentials = "same-origin";
+        return fetch(url, options).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    }
+    function failed() { say("Something went wrong. Check My Leave Requests."); }
+    function cancel(item, button) {
+        if (!window.confirm("Cancel this leave? " + item.text)) return;
+        button.disabled = true;
+        var data = new FormData();
+        data.append("id", item.id);
+        data.append("csrfmiddlewaretoken", document.querySelector("#chatForm [name=csrfmiddlewaretoken]").value);
+        call({ method: "POST", body: data }).then(function (d) { say(d.answer); }).catch(failed);
+    }
+    document.addEventListener("submit", function (e) {
+        if (e.target.id !== "chatForm") return;
+        var input = document.getElementById("chatInput");
+        var t = input.value.toLowerCase();
+        if (!/cancel/.test(t) || !/leave|chh?utt?i/.test(t)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        say(input.value, true);
+        input.value = "";
+        call({}).then(function (d) {
+            if (!d.items.length) { say(d.answer); return; }
+            d.items.forEach(function (item) {
+                var row = say(item.text + " ");
+                var button = document.createElement("button");
+                button.type = "button";
+                button.textContent = "Cancel this";
+                button.addEventListener("click", function () { cancel(item, button); });
+                row.appendChild(button);
+            });
+        }).catch(failed);
+    }, true);
+})();
+</script>
