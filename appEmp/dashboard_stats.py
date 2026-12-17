@@ -106,7 +106,6 @@ def _inr(value):
 
 def payroll_overview(org, today):
     import calendar
-    from django.db.models import Sum
     from django.urls import reverse
     from appEmp.models import PayrollRecord, empProfile
 
@@ -124,7 +123,13 @@ def payroll_overview(org, today):
     processed = qs.count()
     locked = qs.filter(is_locked=True).count()
     paid = qs.filter(payment_date__isnull=False).count()
-    net = qs.aggregate(t=Sum("net_pay"))["t"] or 0
+    from decimal import Decimal
+    net = Decimal(0)
+    for value in qs.values_list("net_pay", flat=True):
+        try:
+            net += Decimal(str(value))
+        except Exception:
+            pass
     base = max(active, processed, 1)
 
     def row(label, value):
