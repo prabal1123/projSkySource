@@ -1,7 +1,6 @@
-document.addEventListener("DOMContentLoaded", function () {
+window.drawDashboardCharts = function () {
   if (typeof Chart === "undefined") { return; }
-  if (window.__hrChartsDrawn) { return; }
-  window.__hrChartsDrawn = true;
+  Object.values(Chart.instances).forEach(function (c) { c.destroy(); });
 
   function read(id) {
     var el = document.getElementById(id);
@@ -108,4 +107,9 @@ document.addEventListener("DOMContentLoaded", function () {
       });
     }
   }
+};
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.__hrChartsDrawn) { return; }
+  window.__hrChartsDrawn = true;
+  window.drawDashboardCharts();
 });
