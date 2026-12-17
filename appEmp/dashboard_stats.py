@@ -108,6 +108,7 @@ def payroll_overview(org, today):
     import calendar
     from django.urls import reverse
     from appEmp.models import PayrollRecord, empProfile
+    from django.db.models import Max
 
     def records(y, m):
         return PayrollRecord.objects.filter(organization=org, year=y, month=m)
@@ -131,6 +132,7 @@ def payroll_overview(org, today):
         except Exception:
             pass
     base = max(active, processed, 1)
+    calculated_at = qs.aggregate(m=Max("updated_at"))["m"]
 
     def row(label, value):
         return {"label": label, "value": value, "base": base, "percent": round(value * 100 / base)}
@@ -141,4 +143,6 @@ def payroll_overview(org, today):
         "rows": [row("Calculated", processed), row("Locked", locked), row("Paid", paid)],
         "net_display": _inr(net),
         "empty": processed == 0,
+        "calculated_at": calculated_at,
+        "all_locked": processed > 0 and locked == processed,
     }

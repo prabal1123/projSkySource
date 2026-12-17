@@ -197,8 +197,9 @@
                 {% endfor %}
             </div>
             <div class="hr-payroll-total">
-                <span>Net payout so far</span>
+                <span>{% if payroll_overview.all_locked %}Net payout (locked){% else %}Net payout in saved drafts{% endif %}</span>
                 <strong>{{ payroll_overview.net_display }}</strong>
+                {% if payroll_overview.calculated_at %}<small>Last calculated {{ payroll_overview.calculated_at|date:"j M, g:i a" }}{% if not payroll_overview.all_locked %} &middot; Open payroll for live figures{% endif %}</small>{% endif %}
                 {% if payroll_overview.empty %}<small>No payroll calculated yet</small>{% endif %}
             </div>
         </div>
