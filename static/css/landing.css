@@ -81,3 +81,27 @@ h1 span{background:linear-gradient(90deg,#4263eb,#16a394,#4263eb) 0 / 200% auto;
 
 /* NUMAHR LOGO */
 .brand::before{content:"";display:inline-block;width:30px;height:30px;margin-right:8px;vertical-align:-6px;background:url("../img/numahr-mark.png") center/contain no-repeat}
+
+/* PRICING DETAIL */
+#pricing .grid { align-items: stretch; }
+#pricing .card { display: flex; flex-direction: column; gap: 10px; padding: 26px; text-align: left; }
+#pricing .card h3 { margin: 0; }
+#pricing .card p { margin: 0; }
+#pricing .tag { align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: #4263eb; background: #eef3ff; border-radius: 999px; padding: 3px 10px; }
+#pricing .ticks { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+#pricing .ticks li { position: relative; padding-left: 26px; font-size: 0.95rem; color: #475467; line-height: 1.4; }
+#pricing .ticks li::before { content: ""; position: absolute; left: 0; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #eef3ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234263eb' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / 10px no-repeat; }
+#pricing .inc { margin-top: auto; padding-top: 12px; border-top: 1px dashed #dbe4ff; font-size: 0.85rem; font-weight: 600; color: #4263eb; }
+#pricing .more-label { text-align: center; margin: 30px 0 6px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #64748b; }
+#pricing .grid.more { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 14px; }
+#pricing .grid.more .card { padding: 18px; gap: 6px; }
+#pricing .grid.more .card h3 { font-size: 1rem; }
+#pricing .grid.more .card p { font-size: 0.85rem; color: #64748b; }
+@media (max-width: 960px) { #pricing .grid.more { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { #pricing .grid { grid-template-columns: 1fr; } #pricing .grid.more { grid-template-columns: 1fr; } }
+
+/* attention pulse on the hero demo button */
+.btn.light.pulse{background:#eef3ff;color:#3451d1;border:1px solid #4263eb;animation:pulse-glow 1.8s ease-out 1s 5}
+.btn.light.pulse:hover{background:#4263eb;color:#fff}
+@keyframes pulse-glow{0%{box-shadow:0 0 0 0 rgba(66,99,235,.45)}70%,100%{box-shadow:0 0 0 14px rgba(66,99,235,0)}}
+@media (prefers-reduced-motion:reduce){.btn.light.pulse{animation:none}}
