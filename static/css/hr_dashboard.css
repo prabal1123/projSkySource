@@ -1326,3 +1326,22 @@ a.hr-metric-card:hover {
 .hr-action-toggle:hover { background: #eef3ff; }
 .hr-action-clear { display: none; order: -2; align-items: center; gap: 8px; padding: 14px; border-radius: 12px; background: #eef3ff; color: #364fc7; font-size: 14px; font-weight: 600; }
 .hr-action-list.all-clear .hr-action-clear { display: flex; }
+
+/* PAYROLL CARD */
+.hr-payroll-card{margin-bottom:20px}
+.hr-payroll-body{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center}
+.hr-payroll-row{margin-bottom:14px}
+.hr-payroll-row:last-child{margin-bottom:0}
+.hr-payroll-row-top{display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;color:var(--muted)}
+.hr-payroll-row-top strong{color:var(--text);font-weight:600}
+.hr-payroll-track{height:10px;border-radius:999px;background:#eef1f6;overflow:hidden}
+.hr-payroll-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#4263eb,#7587f2);transform-origin:left}
+.hr-payroll-total{min-width:210px;padding:18px 22px;border-radius:14px;background:#eef3ff;text-align:center}
+.hr-payroll-total span{display:block;font-size:12px;font-weight:600;color:#64748b}
+.hr-payroll-total strong{display:block;margin-top:4px;font-size:1.6rem;color:#3451d1}
+.hr-payroll-total small{display:block;margin-top:4px;font-size:12px;color:#64748b}
+@media (max-width:720px){.hr-payroll-body{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){
+  @keyframes hr-fill{from{transform:scaleX(0)}}
+  .hr-payroll-fill{animation:hr-fill .9s .3s ease backwards}
+}
