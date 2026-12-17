@@ -1,5 +1,7 @@
 document.addEventListener("DOMContentLoaded", function () {
   if (typeof Chart === "undefined") { return; }
+  if (window.__hrChartsDrawn) { return; }
+  window.__hrChartsDrawn = true;
 
   function read(id) {
     var el = document.getElementById(id);
