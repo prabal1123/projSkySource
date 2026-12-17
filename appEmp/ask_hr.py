@@ -1,27 +1,32 @@
 """Read-only answers for Ask HR. Everything is scoped to the logged-in employee."""
 import re
 import uuid
+from decimal import Decimal
 from datetime import date, timedelta
+from types import SimpleNamespace
 
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.db.models import Count, Max, Q
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
 from app_organizations.entitlements import org_modules
+from app_projects.models import Action, Project
 
 from app_biometric.models import BiometricIdentity, PunchLog
 
 from app_organizations.modules import MODULES
+from app_organizations.utils import get_user_membership
 
 from .forms import LeaveRequestForm
 from .models import ShiftMaster, WorkSchedule
-from .views import can_review_leave
+from .views import can_review_leave, user_has_permission
 from .models import (
     ATTENDANCE_STATUS_CHOICES, Attendance, Holiday, LeaveBalance, LeaveRequest,
-    empProfile,
+    EmployeeExitRequest, PayrollRecord, empProfile,
 )
 
 
@@ -225,8 +230,8 @@ def salary_cut(emp):
 
 def _team(emp, **filters):
     rows = LeaveRequest.objects.filter(employee__organization=emp.organization, **filters)
-    if not can_review_leave(emp.user):
-        if not empProfile.objects.filter(manager=emp).exists():
+    if not (getattr(emp, "is_owner", False) or can_review_leave(emp.user)):
+        if emp.pk is None or not empProfile.objects.filter(manager=emp).exists():
             return None
         rows = rows.filter(employee__manager=emp)
     return rows.select_related("employee__user", "leave_type").order_by("start_date")
@@ -253,6 +258,118 @@ def team_pending(emp):
     return _team_text(_team(emp, status="PENDING"), "No leave requests are waiting.")
 
 
+def bcas_expiring(emp):
+    today = timezone.localdate()
+    rows = (empProfile.objects.filter(organization=emp.organization, is_active=True)
+            .annotate(pass_expiry=Max(
+                "bcas_passes__expiry_date",
+                filter=Q(bcas_passes__organization=emp.organization)))
+            .filter(pass_expiry__lte=today + timedelta(days=30))
+            .select_related("user")
+            .order_by("pass_expiry"))
+    lines = [f"{_name(e)}: {e.pass_expiry:%d %b %Y}" + (" (expired)" if e.pass_expiry < today else "")
+             for e in rows[:10]]
+    total = rows.count()
+    if total > 10:
+        lines.append(f"and {total - 10} more")
+    return "\n".join(lines) or "No BCAS passes expire in the next 30 days."
+
+
+def _listed(lines, total):
+    if total > len(lines):
+        lines.append(f"and {total - len(lines)} more")
+    return lines
+
+
+def today_attendance(emp, day=None):
+    day = day or timezone.localdate()
+    rows = Attendance.objects.filter(
+        employee__organization=emp.organization, date=day
+    ).select_related("employee__user")
+    present = rows.filter(status__in=["PRESENT", "LATE", "HALF_DAY"]).count()
+    active = empProfile.objects.filter(organization=emp.organization, is_active=True).count()
+    lines = [f"Attendance for {day:%d %b %Y} ({active} active employees)",
+             f"Present: {present} (includes late and half day)"]
+    for code, label in (("ABSENT", "Absent"), ("LATE", "Late")):
+        group = rows.filter(status=code)
+        total = group.count()
+        lines.append(f"{label}: {total}")
+        lines += _listed([f"- {_name(r.employee)}" for r in group[:10]], total)
+    return "\n".join(lines)
+
+
+def pending_documents(emp):
+    waiting = Q(documents__is_verified=False, documents__is_rejected=False)
+    rows = (empProfile.objects.filter(organization=emp.organization, is_active=True)
+            .annotate(waiting=Count("documents", filter=waiting))
+            .filter(waiting__gt=0)
+            .select_related("user")
+            .order_by("-waiting", "pk"))
+    lines = [f"{_name(e)}: {e.waiting} waiting" for e in rows[:10]]
+    return "\n".join(_listed(lines, rows.count())) or "No documents are waiting for verification."
+
+
+def resignations(emp):
+    rows = EmployeeExitRequest.objects.filter(
+        employee__organization=emp.organization,
+        exit_type="RESIGNATION",
+        status__in=["SUBMITTED", "CLEARANCE_IN_PROGRESS", "READY_FOR_FINALIZATION"],
+    ).select_related("employee__user").order_by("pk")
+    lines = []
+    for r in rows[:10]:
+        last = r.final_last_working_date or r.proposed_last_working_date
+        until = f", last day {last:%d %b %Y}" if last else ""
+        lines.append(f"{_name(r.employee)}: {r.get_status_display()}{until}")
+    return "\n".join(_listed(lines, rows.count())) or "No open resignations."
+
+
+def headcount(emp):
+    people = empProfile.objects.filter(organization=emp.organization)
+    active = people.filter(is_active=True).count()
+    return f"Active employees: {active}\nInactive: {people.count() - active}"
+
+
+def new_joiners(emp, start=None, end=None):
+    end = end or timezone.localdate()
+    start = start or end.replace(day=1)
+    rows = empProfile.objects.filter(
+        organization=emp.organization, date_hired__range=(start, end)
+    ).select_related("user").order_by("date_hired", "pk")
+    total = rows.count()
+    if not total:
+        return f"No one joined between {start:%d %b} and {end:%d %b %Y}."
+    lines = [f"{_name(e)}: {e.date_hired:%d %b %Y}" for e in rows[:10]]
+    return "\n".join([f"Joined: {total}"] + _listed(lines, total))
+
+
+def payroll_total(emp, year=None, month=None):
+    rows = PayrollRecord.objects.filter(organization=emp.organization, is_locked=True)
+    if not (year and month):
+        last = rows.order_by("-year", "-month").first()
+        if not last:
+            return "No finalised payroll is available yet."
+        year, month = last.year, last.month
+    records = list(rows.filter(year=year, month=month))
+    if not records:
+        return f"No finalised payroll for {date(year, month, 1):%B %Y}."
+    lines = [f"Payroll for {date(year, month, 1):%B %Y} ({len(records)} finalised payslips)"]
+    for field, label in (("gross_earned", "Gross earned"),
+                         ("total_deductions", "Deductions"), ("net_pay", "Net pay")):
+        total = sum((getattr(r, field) or 0 for r in records), Decimal("0"))
+        lines.append(f"{label}: Rs {total:,.2f}")
+    return "\n".join(lines)
+
+
+def overdue_actions(emp):
+    rows = Action.objects.filter(
+        organization=emp.organization,
+        status__in=Action.OPEN_STATUSES,
+        due_date__lt=timezone.localdate(),
+    ).exclude(project__status=Project.STATUS_ARCHIVED).select_related("project").order_by("due_date", "pk")
+    lines = [f"{a.title} ({a.project.name}): due {a.due_date:%d %b %Y}" for a in rows[:10]]
+    return "\n".join(_listed(lines, rows.count())) or "No project actions are overdue."
+
+
 NEW_PROMPTS = {
     "my_shift": ("What is my shift and weekly off?", my_shift),
     "my_manager": ("Who is my manager?", my_manager),
@@ -262,6 +379,14 @@ NEW_PROMPTS = {
     "salary_cut": ("Why was my salary deducted?", salary_cut),
     "team_on_leave": ("Who is on leave today?", team_on_leave),
     "team_pending": ("Which approvals are pending for me?", team_pending),
+    "bcas_expiring": ("Whose BCAS pass is expiring?", bcas_expiring),
+    "today_attendance": ("Who is present, absent or late today?", today_attendance),
+    "pending_documents": ("Whose documents are waiting for verification?", pending_documents),
+    "resignations": ("Who has resigned?", resignations),
+    "headcount": ("How many employees do we have?", headcount),
+    "new_joiners": ("Who joined this month?", new_joiners),
+    "payroll_total": ("What is the latest payroll total?", payroll_total),
+    "overdue_actions": ("Which project actions are overdue?", overdue_actions),
 }
 PROMPTS.update(NEW_PROMPTS)
 
@@ -269,9 +394,11 @@ FIXED_MODULE = {
     "leave_balance": "leave", "leave_status": "leave", "next_holiday": "holidays",
     "today_punch": "attendance", "month_attendance": "attendance", "missing_punch": "attendance",
     "team_on_leave": "leave", "team_pending": "leave",
+    "today_attendance": "attendance", "payroll_total": "payroll",
 }
 URL_WORD = {
-    "my_shift": "shift", "my_documents": "document", "my_bcas": "bcas",
+    "my_shift": "shift", "my_documents": "document", "my_bcas": "bcas", "bcas_expiring": "bcas",
+    "pending_documents": "document", "overdue_actions": "project",
     "payslip": "payslip", "salary_cut": "payslip",
 }
 
@@ -297,12 +424,53 @@ def _sync_note(emp):
     return f"\nBiometric data synced till {timezone.localtime(last.punch_time):%d %b %H:%M}."
 
 
-def answer(user, key):
+COMPANY_KEYS = {
+    "team_on_leave", "team_pending", "bcas_expiring", "today_attendance", "pending_documents",
+    "resignations", "headcount", "new_joiners", "payroll_total", "overdue_actions",
+}
+ORG_KEYS = COMPANY_KEYS | {"next_holiday"}
+OWNER_ONLY = {"headcount", "new_joiners", "payroll_total", "overdue_actions"}
+HR_PERMISSION = {
+    "bcas_expiring": "manage_employees",
+    "today_attendance": "view_hr_dashboard",
+    "pending_documents": "manage_employees",
+    "resignations": "view_all_clearance_requests",
+}
+
+
+def viewer_for(user):
     emp = empProfile.objects.filter(user=user).select_related("organization").first()
+    member = get_user_membership(user)
+    if emp:
+        emp.is_owner = bool(member and member.role == "owner"
+                            and member.organization_id == emp.organization_id)
+        return emp
+    if member and (member.role == "owner" or can_review_leave(user)
+                   or user_has_permission(user, "manage_employees")
+                   or user_has_permission(user, "view_hr_dashboard")):
+        return SimpleNamespace(pk=None, user=user, organization=member.organization,
+                               is_owner=member.role == "owner")
+    return None
+
+
+def _role_ok(viewer, key):
+    if key in OWNER_ONLY:
+        return viewer.is_owner
+    perm = HR_PERMISSION.get(key)
+    return not perm or viewer.is_owner or user_has_permission(viewer.user, perm)
+
+
+def answer(user, key):
+    emp = viewer_for(user)
     if emp is None:
         return "No employee profile is linked to your account."
     if key not in PROMPTS:
         return "Sorry, I cannot answer that yet."
+    if emp.pk is None and key not in ORG_KEYS:
+        return "This question needs an employee profile."
+    if not _role_ok(emp, key):
+        who = "the owner" if key in OWNER_ONLY else "HR and the owner"
+        return f"This is only for {who}."
     if not _enabled(emp, key):
         return "This feature is not enabled for your organisation."
     text = PROMPTS[key][1](emp)
@@ -339,6 +507,23 @@ PATTERNS.update({
     "payslip": r"pay.?slip|salary|tankha|pagar",
     "team_on_leave": r"(\bwho\b|\bkaun\b).*(leave|chh?utt?i)",
     "team_pending": r"approvals|pending.*(for me|mere)|team.*pending",
+    "bcas_expiring": r"\b(who|whose|which|staff|employees?|team|all)\b.*(bcas|airport pass)|(bcas|airport pass).*\b(staff|employees|team)\b|expiring (bcas|airport pass)",
+})
+NOT_MINE = r"^(?!.*\b(my|mera|meri|mere)\b).*"
+PATTERNS.update({
+    "today_attendance": NOT_MINE + r"(\b(who|kaun)\b.*\b(present|absent|late)\b"
+                        r"|\bhow many (are|people|employees|staff)\b.*\b(present|absent|late)\b"
+                        r"|\bkitne (log|employees?)\b.*\b(present|absent|late)\b"
+                        r"|\b(staff|team) attendance\b|\b(present|absent|late) (employees|staff)\b)",
+    "pending_documents": NOT_MINE + r"((pending|unverified|waiting).*(documents|\bdocs\b)"
+                         r"|(documents|\bdocs\b).*\bpending\b|\b(whose|which employees?)\b.*(document|\bdocs?\b))",
+    "resignations": r"\bresignations\b|\bwho\b.*\b(resign\w*|leaving)\b|\bresigned (employees|staff)\b",
+    "headcount": r"head ?count|(total|number of) (employees|staff)"
+                 r"|(how many (employees|staff|people)|kitne (employees?|log))(?!.*(present|absent|late|leave|chh?utt?i))",
+    "new_joiners": r"new (joiners?|joinees?|hires?|employees)|who (has )?joined|recently joined",
+    "payroll_total": NOT_MINE + r"(\bpayroll\b|total (salary|salaries|payout|net pay)"
+                     r"|salary (bill|expense|payout)|how much.*(did we pay|we paid))",
+    "overdue_actions": r"(actions?|tasks?|project).*overdue|overdue (actions?|tasks?|project)|delayed (actions?|tasks?)",
 })
 DROP = {
     "missing_punch": ["today_punch"],
@@ -346,6 +531,10 @@ DROP = {
     "team_on_leave": ["leave_balance", "leave_status"],
     "team_pending": ["leave_status"],
     "leave_status": ["my_manager"],
+    "today_attendance": ["month_attendance", "today_punch"],
+    "pending_documents": ["my_documents", "team_pending"],
+    "payroll_total": ["payslip", "salary_cut"],
+    "bcas_expiring": ["my_bcas"],
 }
 
 
@@ -361,22 +550,30 @@ def match_keys(text):
 
 
 def _more_chips(emp):
+    if emp is not None and not hasattr(emp, "is_owner"):
+        emp = viewer_for(emp.user)
     if emp is None:
         return []
-    boss = can_review_leave(emp.user) or empProfile.objects.filter(manager=emp).exists()
-    return [label for key, (label, _) in NEW_PROMPTS.items()
-            if _enabled(emp, key) and (boss or not key.startswith("team_"))]
+    boss = (emp.is_owner or can_review_leave(emp.user)
+            or (emp.pk is not None and empProfile.objects.filter(manager=emp).exists()))
+    ordered = sorted(NEW_PROMPTS.items(), key=lambda item: item[0] not in COMPANY_KEYS)
+    return [label for key, (label, _) in ordered
+            if (emp.pk is not None or key in ORG_KEYS)
+            and (boss or not key.startswith("team_"))
+            and _role_ok(emp, key)
+            and _enabled(emp, key)]
 
 
 @login_required
 @require_http_methods(["GET", "POST"])
 def chat_view(request):
     if request.method == "GET":
-        emp = empProfile.objects.filter(user=request.user).select_related("organization").first()
+        viewer = viewer_for(request.user)
+        emp = viewer if viewer and viewer.pk else None
         form = None
         if emp and "leave" in org_modules(emp.organization):
             form = LeaveRequestForm(employee=emp, auto_id="ahr_%s")
-        return render(request, "appEmp/ask_hr_chat.html", {"leave_form": form, "more_chips": _more_chips(emp)})
+        return render(request, "appEmp/ask_hr_chat.html", {"leave_form": form, "more_chips": _more_chips(viewer)})
     keys = match_keys(request.POST.get("message", "")[:4000])
     replies = [f"{PROMPTS[k][0]}\n{answer(request.user, k)}" for k in keys]
     if not replies:
