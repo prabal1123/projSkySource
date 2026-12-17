@@ -2,9 +2,11 @@
 import re
 import uuid
 from datetime import date, timedelta
+from types import SimpleNamespace
 
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.db.models import Max, Q
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
@@ -15,10 +17,11 @@ from app_organizations.entitlements import org_modules
 from app_biometric.models import BiometricIdentity, PunchLog
 
 from app_organizations.modules import MODULES
+from app_organizations.utils import get_user_membership
 
 from .forms import LeaveRequestForm
 from .models import ShiftMaster, WorkSchedule
-from .views import can_review_leave
+from .views import can_review_leave, user_has_permission
 from .models import (
     ATTENDANCE_STATUS_CHOICES, Attendance, Holiday, LeaveBalance, LeaveRequest,
     empProfile,
@@ -225,8 +228,8 @@ def salary_cut(emp):
 
 def _team(emp, **filters):
     rows = LeaveRequest.objects.filter(employee__organization=emp.organization, **filters)
-    if not can_review_leave(emp.user):
-        if not empProfile.objects.filter(manager=emp).exists():
+    if not (getattr(emp, "is_owner", False) or can_review_leave(emp.user)):
+        if emp.pk is None or not empProfile.objects.filter(manager=emp).exists():
             return None
         rows = rows.filter(employee__manager=emp)
     return rows.select_related("employee__user", "leave_type").order_by("start_date")
@@ -253,6 +256,23 @@ def team_pending(emp):
     return _team_text(_team(emp, status="PENDING"), "No leave requests are waiting.")
 
 
+def bcas_expiring(emp):
+    today = timezone.localdate()
+    rows = (empProfile.objects.filter(organization=emp.organization, is_active=True)
+            .annotate(pass_expiry=Max(
+                "bcas_passes__expiry_date",
+                filter=Q(bcas_passes__organization=emp.organization)))
+            .filter(pass_expiry__lte=today + timedelta(days=30))
+            .select_related("user")
+            .order_by("pass_expiry"))
+    lines = [f"{_name(e)}: {e.pass_expiry:%d %b %Y}" + (" (expired)" if e.pass_expiry < today else "")
+             for e in rows[:10]]
+    total = rows.count()
+    if total > 10:
+        lines.append(f"and {total - 10} more")
+    return "\n".join(lines) or "No BCAS passes expire in the next 30 days."
+
+
 NEW_PROMPTS = {
     "my_shift": ("What is my shift and weekly off?", my_shift),
     "my_manager": ("Who is my manager?", my_manager),
@@ -262,6 +282,7 @@ NEW_PROMPTS = {
     "salary_cut": ("Why was my salary deducted?", salary_cut),
     "team_on_leave": ("Who is on leave today?", team_on_leave),
     "team_pending": ("Which approvals are pending for me?", team_pending),
+    "bcas_expiring": ("Whose BCAS pass is expiring?", bcas_expiring),
 }
 PROMPTS.update(NEW_PROMPTS)
 
@@ -271,7 +292,7 @@ FIXED_MODULE = {
     "team_on_leave": "leave", "team_pending": "leave",
 }
 URL_WORD = {
-    "my_shift": "shift", "my_documents": "document", "my_bcas": "bcas",
+    "my_shift": "shift", "my_documents": "document", "my_bcas": "bcas", "bcas_expiring": "bcas",
     "payslip": "payslip", "salary_cut": "payslip",
 }
 
@@ -297,12 +318,39 @@ def _sync_note(emp):
     return f"\nBiometric data synced till {timezone.localtime(last.punch_time):%d %b %H:%M}."
 
 
-def answer(user, key):
+ORG_KEYS = {"team_on_leave", "team_pending", "bcas_expiring", "next_holiday"}
+
+
+def viewer_for(user):
     emp = empProfile.objects.filter(user=user).select_related("organization").first()
+    member = get_user_membership(user)
+    if emp:
+        emp.is_owner = bool(member and member.role == "owner"
+                            and member.organization_id == emp.organization_id)
+        return emp
+    if member and (member.role == "owner" or can_review_leave(user)
+                   or user_has_permission(user, "manage_employees")):
+        return SimpleNamespace(pk=None, user=user, organization=member.organization,
+                               is_owner=member.role == "owner")
+    return None
+
+
+def _role_ok(viewer, key):
+    if key == "bcas_expiring":
+        return viewer.is_owner or user_has_permission(viewer.user, "manage_employees")
+    return True
+
+
+def answer(user, key):
+    emp = viewer_for(user)
     if emp is None:
         return "No employee profile is linked to your account."
     if key not in PROMPTS:
         return "Sorry, I cannot answer that yet."
+    if emp.pk is None and key not in ORG_KEYS:
+        return "This question needs an employee profile."
+    if not _role_ok(emp, key):
+        return "This is only for HR and the owner."
     if not _enabled(emp, key):
         return "This feature is not enabled for your organisation."
     text = PROMPTS[key][1](emp)
@@ -339,6 +387,7 @@ PATTERNS.update({
     "payslip": r"pay.?slip|salary|tankha|pagar",
     "team_on_leave": r"(\bwho\b|\bkaun\b).*(leave|chh?utt?i)",
     "team_pending": r"approvals|pending.*(for me|mere)|team.*pending",
+    "bcas_expiring": r"\b(who|whose|which|staff|employees?|team|all)\b.*(bcas|airport pass)|(bcas|airport pass).*\b(staff|employees|team)\b|expiring (bcas|airport pass)",
 })
 DROP = {
     "missing_punch": ["today_punch"],
@@ -346,6 +395,7 @@ DROP = {
     "team_on_leave": ["leave_balance", "leave_status"],
     "team_pending": ["leave_status"],
     "leave_status": ["my_manager"],
+    "bcas_expiring": ["my_bcas"],
 }
 
 
@@ -361,22 +411,29 @@ def match_keys(text):
 
 
 def _more_chips(emp):
+    if emp is not None and not hasattr(emp, "is_owner"):
+        emp = viewer_for(emp.user)
     if emp is None:
         return []
-    boss = can_review_leave(emp.user) or empProfile.objects.filter(manager=emp).exists()
+    boss = (emp.is_owner or can_review_leave(emp.user)
+            or (emp.pk is not None and empProfile.objects.filter(manager=emp).exists()))
     return [label for key, (label, _) in NEW_PROMPTS.items()
-            if _enabled(emp, key) and (boss or not key.startswith("team_"))]
+            if (emp.pk is not None or key in ORG_KEYS)
+            and (boss or not key.startswith("team_"))
+            and _role_ok(emp, key)
+            and _enabled(emp, key)]
 
 
 @login_required
 @require_http_methods(["GET", "POST"])
 def chat_view(request):
     if request.method == "GET":
-        emp = empProfile.objects.filter(user=request.user).select_related("organization").first()
+        viewer = viewer_for(request.user)
+        emp = viewer if viewer and viewer.pk else None
         form = None
         if emp and "leave" in org_modules(emp.organization):
             form = LeaveRequestForm(employee=emp, auto_id="ahr_%s")
-        return render(request, "appEmp/ask_hr_chat.html", {"leave_form": form, "more_chips": _more_chips(emp)})
+        return render(request, "appEmp/ask_hr_chat.html", {"leave_form": form, "more_chips": _more_chips(viewer)})
     keys = match_keys(request.POST.get("message", "")[:4000])
     replies = [f"{PROMPTS[k][0]}\n{answer(request.user, k)}" for k in keys]
     if not replies:
