@@ -33,6 +33,7 @@ from .views import (
 
 
 urlpatterns = [
+    path("ask-hr/cancel-leave/", ask_hr.cancel_leave_chat_view, name="askHrCancelLeave"),
     path("ask-hr/apply-leave/", ask_hr.apply_leave_chat_view, name="askHrApplyLeave"),
     path("ask-hr/", ask_hr.chat_view, name="askHrChat"),
     path("ask-hr/<slug:key>/", ask_hr.ask_view, name="askHr"),

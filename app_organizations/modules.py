@@ -27,7 +27,7 @@ MODULES = {
         "url_names": [
             "applyLeave", "myLeaveRequests", "pendingLeaveRequests",
             "allLeaveRequests", "reviewLeaveRequest", "leaveBalanceList",
-            "addLeaveBalance", "askHrApplyLeave",
+            "addLeaveBalance", "askHrApplyLeave", "askHrCancelLeave",
         ],
     },
     "exit_clearance": {

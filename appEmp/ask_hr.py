@@ -1,8 +1,10 @@
 """Read-only answers for Ask HR. Everything is scoped to the logged-in employee."""
 import re
-from datetime import timedelta
+import uuid
+from datetime import date, timedelta
 
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
@@ -12,7 +14,11 @@ from app_organizations.entitlements import org_modules
 
 from app_biometric.models import BiometricIdentity, PunchLog
 
+from app_organizations.modules import MODULES
+
 from .forms import LeaveRequestForm
+from .models import ShiftMaster, WorkSchedule
+from .views import can_review_leave
 from .models import (
     ATTENDANCE_STATUS_CHOICES, Attendance, Holiday, LeaveBalance, LeaveRequest,
     empProfile,
@@ -139,18 +145,170 @@ PROMPTS = {
 }
 
 
+def _name(e):
+    return e.user.get_full_name() or e.user.username
+
+
+def _assigned(emp, model):
+    for f in emp._meta.fields:
+        if f.related_model is model and getattr(emp, f.name):
+            return getattr(emp, f.name)
+    return model.objects.filter(
+        organization=emp.organization, is_default=True, is_active=True
+    ).first()
+
+
+def my_shift(emp):
+    lines = []
+    shift = _assigned(emp, ShiftMaster)
+    if shift:
+        lines.append(f"Shift: {shift.name}, {shift.start_time:%H:%M} to {shift.end_time:%H:%M}")
+    week = _assigned(emp, WorkSchedule)
+    if week:
+        days = "monday tuesday wednesday thursday friday saturday sunday".split()
+        off = [d.title() for d in days if not getattr(week, d)]
+        lines.append("Weekly off: " + (", ".join(off) or "none"))
+    return "\n".join(lines) or "No shift or work schedule is set for you."
+
+
+def my_manager(emp):
+    if not emp.manager:
+        return "No manager is assigned to you."
+    return f"Your manager is {_name(emp.manager)}."
+
+
+def my_documents(emp):
+    lines = []
+    for d in emp.documents.select_related("document_type").order_by("-uploaded_at")[:10]:
+        if d.is_rejected:
+            state = "Rejected" + (f" ({d.rejection_reason})" if d.rejection_reason else "")
+        else:
+            state = "Verified" if d.is_verified else "Waiting for HR"
+        lines.append(f"{d.document_type.name}: {state}")
+    return "\n".join(lines) or "You have not uploaded any documents."
+
+
+def my_bcas(emp):
+    p = emp.bcas_passes.filter(organization=emp.organization).order_by("-expiry_date").first()
+    if not p:
+        return "No BCAS pass is recorded for you."
+    left = (p.expiry_date - timezone.localdate()).days
+    when = f"{left} days left" if left >= 0 else "expired"
+    status = f"\nStatus: {p.get_manual_status_display()}" if p.manual_status else ""
+    return f"{p.get_pass_type_display()} expires on {p.expiry_date:%d %b %Y} ({when}).{status}"
+
+
+def _payslip(emp):
+    return emp.payroll_records.filter(
+        organization=emp.organization, is_locked=True
+    ).order_by("-year", "-month").first()
+
+
+def payslip(emp):
+    r = _payslip(emp)
+    if not r:
+        return "No finalised payslip is available yet."
+    paid = f" Payment date: {r.payment_date:%d %b %Y}." if r.payment_date else ""
+    return f"Latest payslip: {date(r.year, r.month, 1):%B %Y}.{paid}\nOpen My Payslips to download it."
+
+
+def salary_cut(emp):
+    r = _payslip(emp)
+    if not r:
+        return "No finalised payslip is available yet."
+    return (f"{date(r.year, r.month, 1):%B %Y}\n"
+            f"Loss-of-pay days: {float(r.lop_days):g}\n"
+            f"Absent days: {float(r.absent_days):g}\n"
+            f"Unpaid leave days: {float(r.unpaid_leave_days):g}\n"
+            "For PF, tax and other amounts, open My Payslips.")
+
+
+def _team(emp, **filters):
+    rows = LeaveRequest.objects.filter(employee__organization=emp.organization, **filters)
+    if not can_review_leave(emp.user):
+        if not empProfile.objects.filter(manager=emp).exists():
+            return None
+        rows = rows.filter(employee__manager=emp)
+    return rows.select_related("employee__user", "leave_type").order_by("start_date")
+
+
+def _team_text(rows, empty):
+    if rows is None:
+        return "This is only for managers and HR."
+    lines = [f"{_name(r.employee)}: {r.leave_type.name}, {r.start_date:%d %b} to {r.end_date:%d %b}"
+             for r in rows[:10]]
+    total = rows.count()
+    if total > 10:
+        lines.append(f"and {total - 10} more")
+    return "\n".join(lines) or empty
+
+
+def team_on_leave(emp):
+    today = timezone.localdate()
+    rows = _team(emp, status="APPROVED", start_date__lte=today, end_date__gte=today)
+    return _team_text(rows, "Nobody is on approved leave today.")
+
+
+def team_pending(emp):
+    return _team_text(_team(emp, status="PENDING"), "No leave requests are waiting.")
+
+
+NEW_PROMPTS = {
+    "my_shift": ("What is my shift and weekly off?", my_shift),
+    "my_manager": ("Who is my manager?", my_manager),
+    "my_documents": ("Are my documents verified?", my_documents),
+    "my_bcas": ("When does my BCAS pass expire?", my_bcas),
+    "payslip": ("Where is my payslip?", payslip),
+    "salary_cut": ("Why was my salary deducted?", salary_cut),
+    "team_on_leave": ("Who is on leave today?", team_on_leave),
+    "team_pending": ("Which approvals are pending for me?", team_pending),
+}
+PROMPTS.update(NEW_PROMPTS)
+
+FIXED_MODULE = {
+    "leave_balance": "leave", "leave_status": "leave", "next_holiday": "holidays",
+    "today_punch": "attendance", "month_attendance": "attendance", "missing_punch": "attendance",
+    "team_on_leave": "leave", "team_pending": "leave",
+}
+URL_WORD = {
+    "my_shift": "shift", "my_documents": "document", "my_bcas": "bcas",
+    "payslip": "payslip", "salary_cut": "payslip",
+}
+
+
+def _enabled(emp, key):
+    active = org_modules(emp.organization)
+    if key in FIXED_MODULE:
+        return FIXED_MODULE[key] in active
+    word = URL_WORD.get(key)
+    owners = [k for k, m in MODULES.items()
+              if word and any(word in u.lower() for u in m.get("url_names", ()))]
+    return not owners or any(k in active for k in owners)
+
+
+def _sync_note(emp):
+    if not BiometricIdentity.objects.filter(employee=emp).exists():
+        return ""
+    last = PunchLog.objects.filter(
+        organization=emp.organization, punch_time__lte=timezone.now()
+    ).order_by("-punch_time").first()
+    if not last:
+        return ""
+    return f"\nBiometric data synced till {timezone.localtime(last.punch_time):%d %b %H:%M}."
+
+
 def answer(user, key):
     emp = empProfile.objects.filter(user=user).select_related("organization").first()
     if emp is None:
         return "No employee profile is linked to your account."
     if key not in PROMPTS:
         return "Sorry, I cannot answer that yet."
-    module = {
-        "leave_balance": "leave", "leave_status": "leave", "next_holiday": "holidays",
-    }.get(key, "attendance")
-    if module not in org_modules(emp.organization):
+    if not _enabled(emp, key):
         return "This feature is not enabled for your organisation."
-    return PROMPTS[key][1](emp)
+    text = PROMPTS[key][1](emp)
+    if key in ("today_punch", "month_attendance", "missing_punch"):
+        text += _sync_note(emp)
+    return text
 
 
 @login_required
@@ -172,14 +330,42 @@ PATTERNS = {
 }
 
 
+PATTERNS.update({
+    "my_shift": r"shift|week(ly)? ?off",
+    "my_manager": r"manager|reporting",
+    "my_documents": r"document|\bdocs?\b|verif",
+    "my_bcas": r"bcas|airport pass|pass expir",
+    "salary_cut": r"(salary|tankha|pagar).*(cut|kat|deduct|kam)|(cut|deduct).*salary|\blop\b",
+    "payslip": r"pay.?slip|salary|tankha|pagar",
+    "team_on_leave": r"(\bwho\b|\bkaun\b).*(leave|chh?utt?i)",
+    "team_pending": r"approvals|pending.*(for me|mere)|team.*pending",
+})
+DROP = {
+    "missing_punch": ["today_punch"],
+    "salary_cut": ["payslip"],
+    "team_on_leave": ["leave_balance", "leave_status"],
+    "team_pending": ["leave_status"],
+    "leave_status": ["my_manager"],
+}
+
+
 def match_keys(text):
     text = text.lower()
     keys = [k for k, p in PATTERNS.items() if re.search(p, text, re.S)]
-    if "missing_punch" in keys and "today_punch" in keys:
-        keys.remove("today_punch")
+    for winner, losers in DROP.items():
+        if winner in keys:
+            keys = [k for k in keys if k not in losers]
     if not keys and re.search(LEAVE, text):
         keys = ["leave_balance", "leave_status"]
     return keys
+
+
+def _more_chips(emp):
+    if emp is None:
+        return []
+    boss = can_review_leave(emp.user) or empProfile.objects.filter(manager=emp).exists()
+    return [label for key, (label, _) in NEW_PROMPTS.items()
+            if _enabled(emp, key) and (boss or not key.startswith("team_"))]
 
 
 @login_required
@@ -190,7 +376,7 @@ def chat_view(request):
         form = None
         if emp and "leave" in org_modules(emp.organization):
             form = LeaveRequestForm(employee=emp, auto_id="ahr_%s")
-        return render(request, "appEmp/ask_hr_chat.html", {"leave_form": form})
+        return render(request, "appEmp/ask_hr_chat.html", {"leave_form": form, "more_chips": _more_chips(emp)})
     keys = match_keys(request.POST.get("message", "")[:4000])
     replies = [f"{PROMPTS[k][0]}\n{answer(request.user, k)}" for k in keys]
     if not replies:
@@ -219,3 +405,28 @@ def apply_leave_chat_view(request):
         return JsonResponse({"ok": True, "answer": f"{summary}\nPress Confirm to submit."})
     leave.save()
     return JsonResponse({"ok": True, "done": True, "answer": f"Submitted: {summary}\nStatus: Pending"})
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def cancel_leave_chat_view(request):
+    emp = empProfile.objects.filter(user=request.user).select_related("organization").first()
+    if emp is None or not _enabled(emp, "leave_status"):
+        return JsonResponse({"items": [], "answer": "Leave is not available for your account."})
+    pending = LeaveRequest.objects.filter(employee=emp, status="PENDING")
+    if request.method == "GET":
+        items = [{"id": str(r.uuid),
+                  "text": f"{r.leave_type.name}, {r.start_date:%d %b %Y} to {r.end_date:%d %b %Y}"}
+                 for r in pending.select_related("leave_type").order_by("start_date")]
+        return JsonResponse({"items": items, "answer": "" if items else "You have no pending leave."})
+    try:
+        wanted = uuid.UUID(request.POST.get("id", ""))
+    except ValueError:
+        return JsonResponse({"answer": "Request not found."})
+    with transaction.atomic():
+        leave = pending.select_for_update().filter(uuid=wanted).first()
+        if not leave:
+            return JsonResponse({"answer": "This request is no longer pending."})
+        leave.status = "CANCELLED"
+        leave.save(update_fields=["status", "updated_at"])
+    return JsonResponse({"answer": "Leave request cancelled."})

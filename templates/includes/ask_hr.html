@@ -18,6 +18,12 @@
         <button type="button" data-url="{% url 'askHr' 'month_attendance' %}"><i>📊</i>How is my attendance this month?</button>
         <button type="button" data-url="{% url 'askHr' 'missing_punch' %}"><i>🔍</i>Do I have a missing punch?</button>
         {% endif %}
+        <button type="button" data-url="{% url 'askHr' 'my_shift' %}"><i>🕘</i>What is my shift and weekly off?</button>
+        <button type="button" data-url="{% url 'askHr' 'my_manager' %}"><i>👤</i>Who is my manager?</button>
+        <button type="button" data-url="{% url 'askHr' 'my_documents' %}"><i>📁</i>Are my documents verified?</button>
+        <button type="button" data-url="{% url 'askHr' 'my_bcas' %}"><i>🪪</i>When does my BCAS pass expire?</button>
+        <button type="button" data-url="{% url 'askHr' 'payslip' %}"><i>💰</i>Where is my payslip?</button>
+        <button type="button" data-url="{% url 'askHr' 'salary_cut' %}"><i>✂️</i>Why was my salary deducted?</button>
     </div>
     <p class="ask-hr-answer" aria-live="polite" hidden></p>
 </article>

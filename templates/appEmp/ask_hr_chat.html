@@ -45,6 +45,8 @@
             <div class="msg">Hi {{ user.first_name|default:user.username }} 👋 Tap a question below, or type or paste your message.</div>
         </div>
         <div class="ask-chips">
+            {% for chip in more_chips %}<button type="button">{{ chip }}</button>{% endfor %}
+            {% if leave_form %}<button type="button">Cancel a pending leave</button>{% endif %}
             {% if leave_form %}<button type="button">Apply for leave</button>{% endif %}
             {% if 'leave' in org_modules %}
             <button type="button">What is my leave balance?</button>
@@ -58,6 +60,7 @@
             {% endif %}
         </div>
         {% if leave_form %}{% include "includes/ask_hr_leave.html" %}{% endif %}
+        {% if leave_form %}{% include "includes/ask_hr_cancel.html" %}{% endif %}
         <form id="chatForm" method="post">
             {% csrf_token %}
             <textarea id="chatInput" name="message" rows="1" maxlength="4000" placeholder="Type or paste here" aria-label="Your message" required></textarea>
