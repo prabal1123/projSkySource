@@ -3,6 +3,7 @@ from django.urls import path
 
 from . import views
 from . import payroll_views
+from . import ask_hr
 from .views import (
     empProfile_view,
     empList_view,
@@ -32,6 +33,10 @@ from .views import (
 
 
 urlpatterns = [
+    path("ask-hr/cancel-leave/", ask_hr.cancel_leave_chat_view, name="askHrCancelLeave"),
+    path("ask-hr/apply-leave/", ask_hr.apply_leave_chat_view, name="askHrApplyLeave"),
+    path("ask-hr/", ask_hr.chat_view, name="askHrChat"),
+    path("ask-hr/<slug:key>/", ask_hr.ask_view, name="askHr"),
     path("payroll/", payroll_views.payroll_index_view, name="payroll"),
     path("payroll/<int:year>/<int:month>/", payroll_views.payroll_cycle_view, name="payrollCycle"),
     path("payroll/<int:year>/<int:month>/<uuid:uuid>/", payroll_views.payroll_employee_view, name="payrollEmployee"),

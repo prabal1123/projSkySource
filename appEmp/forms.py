@@ -1155,17 +1155,21 @@ class LeaveRequestForm(forms.ModelForm):
         # -----------------------------------------------------
         # 9. Sufficient balance
         # -----------------------------------------------------
-        if (
-            leave_balance.available_balance
-            < requested_days
-        ):
+        pending_days = sum(
+            (r.number_of_days for r in LeaveRequest.objects.filter(
+                employee=self.employee, leave_type=leave_type,
+                status="PENDING", start_date__year=start_date.year,
+            ).exclude(pk=self.instance.pk)),
+            Decimal("0"),
+        )
+        if leave_balance.available_balance - pending_days < requested_days:
             self.add_error(
                 "leave_type",
                 (
                     "Insufficient leave balance. "
                     f"Available: "
                     f"{leave_balance.available_balance}, "
-                    f"Requested: {requested_days}."
+                    f"Pending: {pending_days}, Requested: {requested_days}."
                 )
             )
 
