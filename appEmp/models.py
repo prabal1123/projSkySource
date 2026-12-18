@@ -3231,3 +3231,22 @@ class WhatsAppTicket(models.Model):
 
     def __str__(self):
         return f"Ticket #{self.id} from {self.sender_name or self.sender_wa_id}"
+
+
+class AskHrUnmatched(models.Model):
+    """Masked Ask HR questions that keywords could not match. No user is stored."""
+
+    organization = models.ForeignKey(
+        "app_organizations.Organization", on_delete=models.CASCADE,
+        related_name="ask_hr_unmatched",
+    )
+    masked_text = models.CharField(max_length=300)
+    ai_key = models.CharField(max_length=40, blank=True)
+    ai_tried = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return "%s: %s" % (self.organization_id, self.masked_text[:40])
