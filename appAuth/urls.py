@@ -50,5 +50,4 @@ urlpatterns = [
         ),
         name='password_change_done',
     ),
-    path('contact/', views.contact_us, name='contact_us'),
 ]

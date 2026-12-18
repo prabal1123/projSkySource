@@ -24,23 +24,13 @@ from .forms import LoginForm, registerEmp, RequestOTPForm, VerifyOTPForm, Reques
 from django.conf import settings
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
+import time as _time
+from django.core import signing
+from . import ratelimit
 
 
 def get_client_ip(request):
-    """
-    Get the real client IP when Django is running behind Nginx.
-    """
-
-    forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
-
-    if forwarded_for:
-        return forwarded_for.split(",")[0].strip()
-
-    return (
-        request.META.get("HTTP_X_REAL_IP")
-        or request.META.get("REMOTE_ADDR")
-        or "0.0.0.0"
-    )
+    return ratelimit.client_ip(request)
 
 
 # def home_view(request):
@@ -54,48 +44,60 @@ def get_client_ip(request):
 def home_view(request):
     if request.user.is_authenticated:
         return redirect('dashboard')
-    return render(request, "home.html")
+    return render(request, "home.html", {"form_token": _form_token()})
+
+
+FORM_SALT = "demo-form"
+FORM_MIN_SECONDS = 3
+FORM_MAX_SECONDS = 7200
+DEMO_LIMIT = 5
+DEMO_WINDOW = 3600
+
+
+def _form_token():
+    return signing.dumps(int(_time.time()), salt=FORM_SALT)
+
+
+def _form_age(token):
+    try:
+        issued = signing.loads(token, salt=FORM_SALT, max_age=FORM_MAX_SECONDS)
+    except signing.BadSignature:
+        return None
+    return _time.time() - issued
 
 
 def demo_request(request):
-    from django.contrib import messages
     from .models import DemoRequest
-    if request.method == "POST" and not request.POST.get("website"):
-        d = {k: request.POST.get(k, "").strip() for k in ("name", "company", "team_size", "phone", "email", "message")}
-        digits = "".join(c for c in d["phone"] if c.isdigit())
-        try:
-            validate_email(d["email"])
-            email_ok = True
-        except ValidationError:
-            email_ok = False
-
-        required = ("name", "company", "team_size", "phone")
-        if all(d[k] for k in required) and email_ok and 10 <= len(digits) <= 13 and len(d["message"]) <= 500:
-            obj = DemoRequest.objects.create(**d)
-            send_demo_notification(obj)
-            messages.success(request, "Thanks! We'll get back to you shortly.")
-        else:
-            messages.error(request, "Please fill every field with a valid phone number and email.")
-    return redirect("/app/#contact")
-
-def contact_us(request):
-    from .models import ContactQuery
-    if request.method == "POST" and not request.POST.get("website"):
-        d = {k: request.POST.get(k, "").strip() for k in ("name", "company", "email", "phone", "message")}
-        digits = "".join(c for c in d["phone"] if c.isdigit())
-        try:
-            validate_email(d["email"])
-            email_ok = True
-        except ValidationError:
-            email_ok = False
-
-        if d["name"] and d["message"] and email_ok and len(d["message"]) <= 500 and (not digits or 10 <= len(digits) <= 13):
-            obj = ContactQuery.objects.create(**d)
-            send_contact_notification(obj)
-            messages.success(request, "Thanks! We've received your message and will get back to you shortly.", extra_tags="contact")
-        else:
-            messages.error(request, "Please enter your name, a valid email and a message (max 500 characters).", extra_tags="contact")
-    return redirect("/app/#contact")
+    back = "/app/#contact"
+    if request.method != "POST":
+        return redirect(back)
+    if request.POST.get("website"):
+        messages.success(request, "Thanks! We'll get back to you shortly.")
+        return redirect(back)
+    age = _form_age(request.POST.get("form_token", ""))
+    if age is None or age < FORM_MIN_SECONDS:
+        messages.error(request, "Please reload the page and try sending the form again.")
+        return redirect(back)
+    d = {k: request.POST.get(k, "").strip() for k in ("name", "company", "team_size", "phone", "email", "message")}
+    digits = "".join(c for c in d["phone"] if c.isdigit())
+    try:
+        validate_email(d["email"])
+        email_ok = True
+    except ValidationError:
+        email_ok = False
+    required = ("name", "company", "team_size", "phone")
+    if not (all(d[k] for k in required) and email_ok and 10 <= len(digits) <= 13 and len(d["message"]) <= 500):
+        messages.error(request, "Please fill every field with a valid phone number and email.")
+        return redirect(back)
+    allowed, left = ratelimit.hit("demo", ratelimit.limiter_ip(request), DEMO_LIMIT, DEMO_WINDOW)
+    if not allowed:
+        minutes = max(1, (left + 59) // 60)
+        messages.error(request, f"Too many requests from your network. Please try again in about {minutes} minutes.")
+        return redirect(back)
+    obj = DemoRequest.objects.create(**d)
+    send_demo_notification(obj)
+    messages.success(request, "Thanks! We'll get back to you shortly.")
+    return redirect(back)
 
 
 # def login_view(request):
