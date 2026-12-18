@@ -29,3 +29,12 @@ class DemoRequest(models.Model):
 
     def __str__(self):
         return f"{self.company} - {self.name}"
+
+
+class RateLimitCounter(models.Model):
+    key = models.CharField(max_length=200, unique=True)
+    count = models.PositiveIntegerField(default=0)
+    expires_at = models.DateTimeField(db_index=True)
+
+    def __str__(self):
+        return f"{self.key} ({self.count})"

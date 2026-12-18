@@ -549,7 +549,7 @@ def match_keys(text):
     return keys
 
 
-def _more_chips(emp):
+def _more_items(emp):
     if emp is not None and not hasattr(emp, "is_owner"):
         emp = viewer_for(emp.user)
     if emp is None:
@@ -557,11 +557,19 @@ def _more_chips(emp):
     boss = (emp.is_owner or can_review_leave(emp.user)
             or (emp.pk is not None and empProfile.objects.filter(manager=emp).exists()))
     ordered = sorted(NEW_PROMPTS.items(), key=lambda item: item[0] not in COMPANY_KEYS)
-    return [label for key, (label, _) in ordered
+    return [(key, label) for key, (label, _) in ordered
             if (emp.pk is not None or key in ORG_KEYS)
             and (boss or not key.startswith("team_"))
             and _role_ok(emp, key)
             and _enabled(emp, key)]
+
+
+def _more_chips(emp):
+    return [label for _, label in _more_items(emp)]
+
+
+def _panel_items(emp):
+    return [(key, label) for key, label in _more_items(emp) if key in COMPANY_KEYS]
 
 
 @login_required
