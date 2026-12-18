@@ -1,4 +1,4 @@
-{% if 'leave' in org_modules or 'holidays' in org_modules or 'attendance' in org_modules %}
+{% if ask_hr_items or 'leave' in org_modules or 'holidays' in org_modules or 'attendance' in org_modules %}
 <article class="askp" id="askHr">
     <header>
         <span class="askp-logo">✨</span>
@@ -6,6 +6,7 @@
         <a href="{% url 'askHrChat' %}">Open chat <b>&rarr;</b></a>
     </header>
     <div class="askp-chips">
+        {% for key, label in ask_hr_items %}<button type="button" data-url="{% url 'askHr' key %}"><i>🏢</i>{{ label }}</button>{% endfor %}
         {% if 'leave' in org_modules %}
         <button type="button" data-url="{% url 'askHr' 'leave_balance' %}"><i>🌴</i>What is my leave balance?</button>
         <button type="button" data-url="{% url 'askHr' 'leave_status' %}"><i>📝</i>What is the status of my leave?</button>
