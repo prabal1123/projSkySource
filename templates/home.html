@@ -42,6 +42,7 @@
   <form method="post" action="{% url 'demo_request' %}">{% csrf_token %}
     {% for msg in messages %}<p class="full msg">{{ msg }}</p>{% endfor %}
     <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap">
+    <input type="hidden" name="form_token" value="{{ form_token }}">
     <label>Your name<input required type="text" name="name" autocomplete="name"></label>
     <label>Company<input required type="text" name="company" autocomplete="organization"></label>
     <label>Team size<select required name="team_size"><option value="" disabled selected>Choose</option><option>1–20</option><option>21–50</option><option>51–200</option><option>200+</option></select></label>
