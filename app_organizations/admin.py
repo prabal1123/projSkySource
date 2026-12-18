@@ -24,7 +24,8 @@ class OrganizationModuleInline(admin.TabularInline):
 
 @admin.register(Organization)
 class OrganizationAdmin(admin.ModelAdmin):
-    list_display = ("name", "created_by", "created_at")
+    list_display = ("name", "created_by", "created_at", "ask_hr_ai_enabled")
+    list_filter = ("ask_hr_ai_enabled",)
     search_fields = ("name",)
     inlines = [OrganizationModuleInline]
     readonly_fields = ("modules_summary",)
