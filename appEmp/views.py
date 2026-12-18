@@ -1850,6 +1850,14 @@ def dashboard_view(request):
             request.current_org, today
         )
 
+    try:
+        from appEmp.ask_hr import _panel_items
+        context['ask_hr_items'] = _panel_items(profile)
+    except Exception:
+        import logging
+        logging.getLogger(__name__).exception("ask_hr panel items failed")
+        context['ask_hr_items'] = []
+
     return render(
         request,
         "dashboard.html",
