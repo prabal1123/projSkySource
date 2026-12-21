@@ -114,6 +114,16 @@ class FakeResponse:
         return False
 
 
+class ConfigTests(TestCase):
+    def test_default_model_when_env_not_set(self):
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k", "GEMINI_MODEL": ""}):
+            self.assertEqual(ask_hr_ai._config(), ("k", "gemini-3.1-flash-lite"))
+
+    def test_env_model_overrides_default(self):
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k", "GEMINI_MODEL": "other-model"}):
+            self.assertEqual(ask_hr_ai._config(), ("k", "other-model"))
+
+
 @mock.patch.dict(os.environ, ENV)
 class CallGeminiTests(TestCase):
     def test_parses_key_and_keeps_api_key_out_of_url(self):

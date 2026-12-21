@@ -19,7 +19,7 @@ from appAuth import ratelimit
 logger = logging.getLogger(__name__)
 
 API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-DEFAULT_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_MODEL = "gemini-3.1-flash-lite"
 TIMEOUT_SECONDS = 6
 MAX_CHARS = 300
 MAX_NAMES = 2000
