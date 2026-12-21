@@ -1,4 +1,5 @@
 """Read-only answers for Ask HR. Everything is scoped to the logged-in employee."""
+import logging
 import re
 import uuid
 from decimal import Decimal
@@ -21,6 +22,7 @@ from app_biometric.models import BiometricIdentity, PunchLog
 from app_organizations.modules import MODULES
 from app_organizations.utils import get_user_membership
 
+from . import ask_hr_ai
 from .forms import LeaveRequestForm
 from .models import ShiftMaster, WorkSchedule
 from .views import can_review_leave, user_has_permission
@@ -572,6 +574,26 @@ def _panel_items(emp):
     return [(key, label) for key, label in _more_items(emp) if key in COMPANY_KEYS]
 
 
+def _fallback_keys(user, message):
+    """Keywords found nothing: log the masked question and ask the AI. Never raises."""
+    try:
+        viewer = viewer_for(user)
+        if viewer is None:
+            return []
+        options = {
+            key: PROMPTS[key][0] for key in PROMPTS
+            if (viewer.pk is not None or key in ORG_KEYS)
+            and _role_ok(viewer, key) and _enabled(viewer, key)
+        }
+        masked = ask_hr_ai.mask(message, viewer.organization)
+        key, tried = ask_hr_ai.suggest_key(viewer, user, masked, options)
+        ask_hr_ai.log_unmatched(viewer.organization, masked, key, tried)
+        return [key] if key else []
+    except Exception:
+        logging.getLogger(__name__).exception("Ask HR AI fallback failed")
+        return []
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def chat_view(request):
@@ -582,7 +604,10 @@ def chat_view(request):
         if emp and "leave" in org_modules(emp.organization):
             form = LeaveRequestForm(employee=emp, auto_id="ahr_%s")
         return render(request, "appEmp/ask_hr_chat.html", {"leave_form": form, "more_chips": _more_chips(viewer)})
-    keys = match_keys(request.POST.get("message", "")[:4000])
+    message = request.POST.get("message", "")[:4000]
+    keys = match_keys(message)
+    if not keys:
+        keys = _fallback_keys(request.user, message)
     replies = [f"{PROMPTS[k][0]}\n{answer(request.user, k)}" for k in keys]
     if not replies:
         replies = ["I can answer about leave, holidays, punches and attendance."]

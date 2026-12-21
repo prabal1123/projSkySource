@@ -688,3 +688,17 @@ class EmployeeStatutoryProfileAdmin(SuperuserOnlyMixin, OrgColumnMixin, admin.Mo
         'employee__user__first_name',
         'employee__user__last_name',
     )
+
+
+from .models import AskHrUnmatched
+
+
+@admin.register(AskHrUnmatched)
+class AskHrUnmatchedAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "organization", "masked_text", "ai_key", "ai_tried")
+    list_filter = ("organization", "ai_tried")
+    search_fields = ("masked_text",)
+    readonly_fields = ("organization", "masked_text", "ai_key", "ai_tried", "created_at")
+
+    def has_add_permission(self, request):
+        return False

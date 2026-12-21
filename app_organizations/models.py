@@ -14,6 +14,10 @@ class Organization(models.Model):
         null=True, blank=True,
         help_text="Most active employees this organization may have. Empty means unlimited.",
     )
+    ask_hr_ai_enabled = models.BooleanField(
+        default=False,
+        help_text="Let Ask HR use AI to understand free-text questions. Off by default.",
+    )
 
     def __str__(self):
         return self.name
