@@ -76,8 +76,15 @@ def solve_ctc_structure(
                 pf_cases.append(("cap", ceiling, ZERO))
             pf_cases.append(("basic_da", d, bp))
             pf_cases.append(("share", ZERO, share))
+        # Above the ceiling EDLI is a fixed amount, so solve that range separately.
+        edli = get_rule("EDLI_RATE", on_date)
+        solve_cases = []
         for name, const, coef in pf_cases:
-            gross = (ctc - er * const) / (1 + ef + er * coef)
+            solve_cases.append((name, const, coef, er, ZERO))
+            if pf_on_full_wage and name in ("basic_da", "share"):
+                solve_cases.append((name, const, coef, er - edli, edli * ceiling))
+        for name, const, coef, rate, fixed in solve_cases:
+            gross = (ctc - rate * const - fixed) / (1 + ef + rate * coef)
             if gross <= ZERO:
                 continue
             basic_da = bp * gross + d
@@ -91,6 +98,8 @@ def solve_ctc_structure(
                 ok_pf = floor >= basic_da and (pf_on_full_wage or floor <= ceiling)
             else:
                 ok_pf = True
+            if pf_on_full_wage and name in ("basic_da", "share"):
+                ok_pf = ok_pf and (wages > ceiling) == bool(fixed)
             if esi_applicable:
                 ok_esi = gross <= esic_ceiling if esi_on else gross > esic_ceiling
             else:
@@ -128,7 +137,7 @@ def solve_ctc_structure(
     if pf_applicable:
         base = wages if pf_on_full_wage else min(wages, ceiling)
         employer_pf = sum(
-            (_m(base * get_rule(key, on_date))
+            (_m((min(base, ceiling) if key == "EDLI_RATE" else base) * get_rule(key, on_date))
              for key in ("EPF_EMPLOYER_EPS_RATE", "EPF_EMPLOYER_EPF_RATE",
                          "EDLI_RATE", "EPF_ADMIN_RATE")),
             ZERO,

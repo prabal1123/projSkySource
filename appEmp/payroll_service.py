@@ -717,9 +717,18 @@ def _statutory_amounts(salary, profile, gross_monthly, gross_earned, pf_wages, d
                 )
         if out["pf"] > ZERO:
             out["pf_wage_base"] = _money(base)
-            out["employer_eps"] = _money(base * rule("EPF_EMPLOYER_EPS_RATE"))
-            out["employer_epf"] = _money(base * rule("EPF_EMPLOYER_EPF_RATE"))
-            out["employer_edli"] = _money(base * rule("EDLI_RATE"))
+            # Pension and EDLI stop at the ceiling, even with PF on full wage.
+            capped = min(base, rule("EPF_WAGE_CEILING"))
+            employer_total = (
+                _money(base * rule("EPF_EMPLOYER_EPS_RATE"))
+                + _money(base * rule("EPF_EMPLOYER_EPF_RATE"))
+            )
+            eps = ZERO
+            if profile is None or profile.eps_member:
+                eps = _money(capped * rule("EPF_EMPLOYER_EPS_RATE"))
+            out["employer_eps"] = eps
+            out["employer_epf"] = employer_total - eps
+            out["employer_edli"] = _money(capped * rule("EDLI_RATE"))
             out["employer_pf_admin"] = _money(base * rule("EPF_ADMIN_RATE"))
 
     # ── ESI ────────────────────────────────────────────────────────────
