@@ -1751,6 +1751,10 @@ class EmployeeStatutoryProfile(models.Model):
         default=False,
         help_text="Contribute PF on the full wage instead of stopping at the ceiling."
     )
+    eps_member = models.BooleanField(
+        default=True,
+        help_text="Untick if the employee is not a pension (EPS) member."
+    )
     esi_mode = models.CharField(max_length=5, choices=MODE_CHOICES, default=MODE_AUTO)
     tax_regime = models.CharField(max_length=3, choices=REGIME_CHOICES, default='NEW')
     tds_mode = models.CharField(

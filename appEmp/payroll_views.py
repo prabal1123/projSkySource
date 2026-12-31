@@ -31,7 +31,7 @@ from django.utils.text import slugify
 from app_projects.filters import apply_project_filter, project_filter_context
 
 from .bank_file import split_for_bank, write_bank_csv
-from .ecr import ecr_line, split_for_ecr
+from .ecr import ecr_limits, ecr_line, split_for_ecr
 from .esi_return import build_esi_workbook, split_for_esi
 from .settlement_pdf import build_settlement_pdf
 from .models import (
@@ -627,11 +627,13 @@ def payroll_ecr_view(request, year, month):
         messages.error(request, "There is no locked payroll to export for this month.")
         return back
 
-    included, left_out = split_for_ecr(records)
+    ceiling, eps_limit = ecr_limits(year, month)
+    included, left_out = split_for_ecr(records, eps_limit)
     if not included:
         messages.error(
             request,
-            "No ECR was made: no locked employee has PF for this month together with a valid UAN.",
+            "No ECR was made: no locked employee has PF for this month together with a valid UAN."
+            + "".join(f" {name}: {why}." for name, why in left_out[:5]),
         )
         return back
 
@@ -649,7 +651,7 @@ def payroll_ecr_view(request, year, month):
             f"{len(left_out)} member(s) were left out of the ECR: {shown}{more}.",
         )
 
-    text = "\n".join(ecr_line(record, details) for record, details in included) + "\n"
+    text = "\n".join(ecr_line(record, details, ceiling) for record, details in included) + "\n"
     response = HttpResponse(text, content_type="text/plain")
     response["Content-Disposition"] = (
         f'attachment; filename="ECR_{slugify(request.current_org.name)}_{year}_{month:02d}.txt"'
