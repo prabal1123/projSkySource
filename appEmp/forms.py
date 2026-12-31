@@ -788,12 +788,13 @@ class StatutoryProfileForm(forms.ModelForm):
     class Meta:
         model = EmployeeStatutoryProfile
         fields = [
-            "pf_mode", "pf_on_full_wage", "esi_mode", "work_state", "gender",
+            "pf_mode", "pf_on_full_wage", "eps_member", "esi_mode", "work_state", "gender",
             "tax_regime", "tds_mode", "declared_deductions",
         ]
         labels = {
             "pf_mode": "PF",
             "pf_on_full_wage": "PF on full wage (no ceiling)",
+            "eps_member": "Pension (EPS) member",
             "esi_mode": "ESI",
             "tax_regime": "Tax regime (TDS)",
             "tds_mode": "TDS",
@@ -803,6 +804,7 @@ class StatutoryProfileForm(forms.ModelForm):
             "pf_mode": forms.Select(attrs={"class": "form-control"}),
             "esi_mode": forms.Select(attrs={"class": "form-control"}),
             "pf_on_full_wage": forms.CheckboxInput(),
+            "eps_member": forms.CheckboxInput(),
             "tax_regime": forms.Select(attrs={"class": "form-control"}),
             "tds_mode": forms.Select(attrs={"class": "form-control"}),
             "declared_deductions": forms.NumberInput(
